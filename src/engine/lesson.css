@@ -36,7 +36,7 @@ body.drawing .ink-pad { display: block; }
 
 /* ---- İşaretçi: sistem imlecinin yerine geçer (pointer.js) ---- */
 html.own-cursor, html.own-cursor * { cursor: none !important; }
-.trail { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 50; pointer-events: none; }
+.trail { position: fixed; left: 0; top: 0; z-index: 50; pointer-events: none; }
 .ptr { position: fixed; left: 0; top: 0; width: 0; height: 0; z-index: 60; pointer-events: none; will-change: transform; }
 .ptr > * { position: absolute; left: 0; top: 0; display: none; }
 .ptr svg { width: 1px; height: 1px; overflow: visible; }
@@ -46,13 +46,12 @@ html.own-cursor, html.own-cursor * { cursor: none !important; }
 .ptr .ring { display: block; width: 76px; height: 76px; margin: -38px; border-radius: 50%; border: 6px solid #ff8a00; opacity: 0; }
 .ptr .dot { width: var(--d); height: var(--d); margin: calc(var(--d) / -2); border-radius: 50%; background: var(--pc); border: 1.5px solid #0008; box-shadow: 0 0 0 1px #fffc; }
 .ptr:is([data-kind=arrow], [data-kind=hand], [data-kind=laser]) .halo { display: block; }
-.ptr[data-kind=arrow] .p-arrow, .ptr[data-kind=hand] .p-hand, .ptr[data-kind=text] .p-text, .ptr:is([data-kind=pen], [data-kind=hl]) .p-pen { display: block; }
+.ptr[data-kind=arrow] .p-arrow, .ptr[data-kind=hand] .p-hand, .ptr[data-kind=text] .p-text { display: block; }
 .ptr:is([data-kind=pen], [data-kind=hl], [data-kind=eraser], [data-kind=laser]) .dot { display: block; }
 .ptr[data-kind=hand] .halo { background: #ff8a0014; box-shadow: inset 0 0 0 3px #ff8a00; }
 .ptr.calm .halo { display: none !important; } /* çubuktaki renk düğmelerini boyamasın */
 .ptr.calm path { fill: #fff; stroke: var(--ink); }
 .ptr .p-text path { fill: none; stroke: var(--ink); stroke-width: 3; }
-.ptr .p-pen .tip { fill: var(--pc); }
 .ptr[data-kind=hl] .dot { opacity: .6; }
 .ptr[data-kind=eraser] .dot { background: #ffffffb0; border: 2.5px solid var(--ink); }
 .ptr[data-kind=laser] .dot { --d: 22px; background: #f3261b; border: 3px solid #fff; box-shadow: none; }

@@ -141,7 +141,7 @@ try {
     // Kalemle düğmeye basma ve sayfa içi işaretçi
     const TOOLS = [['select', 'v', 'arrow'], ['laser', 'l', 'laser'], ['pen', 'p', 'pen'], ['hl', 'h', 'hl'], ['eraser', 'e', 'eraser']];
     const setT = (t) => p.key(t, 'Key' + t.toUpperCase(), t.toUpperCase().charCodeAt(0)), nStroke = async () => (await p.js(S)).length;
-    const ptr = () => p.js(`(()=>{const e=document.querySelector('.ptr'),m=new DOMMatrix(getComputedStyle(e).transform),v=[...e.children].some(c=>{const s=getComputedStyle(c);return s.display!=='none'&&s.opacity!=='0'});return {k:e.dataset.kind,on:e.classList.contains('on'),see:!e.hidden&&v,x:Math.round(m.e),y:Math.round(m.f),sys:getComputedStyle(document.elementFromPoint(m.e,m.f)||document.body).cursor}})()`);
+    const ptr = () => p.js(`new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))).then(()=>{const e=document.querySelector('.ptr'),m=new DOMMatrix(getComputedStyle(e).transform),v=[...e.children].some(c=>{const s=getComputedStyle(c);return s.display!=='none'&&s.opacity!=='0'});return {k:e.dataset.kind,parts:[...e.children].filter(c=>getComputedStyle(c).display!=='none'&&!c.matches('.ring')).map(c=>c.className.baseVal??c.className).join(),on:e.classList.contains('on'),see:!e.hidden&&v,x:Math.round(m.e),y:Math.round(m.f),sys:getComputedStyle(document.elementFromPoint(m.e,m.f)||document.body).cursor}})`);
     const good = (s, x, y, k) => s.see && s.sys === 'none' && Math.abs(s.x - x) < 2 && Math.abs(s.y - y) < 2 && (!k || s.k === k);
     const slide = await p.js('[...document.querySelectorAll(".slide")].findIndex(s=>s.querySelector(".card-face"))');
     const reset = async () => { await p.js(`__ders.show(${slide});__ders.ink.clear();document.querySelectorAll('.card-face').forEach(e=>e.classList.remove('open'))`); await sleep(20); };
@@ -154,6 +154,12 @@ try {
       await p.drag([[bx, by]]); ok(await isOpen() && await nStroke() === 0, `${t}: kalemle dokununca düğmeye basılıyor, iz kalmıyor`);
       await reset(); await p.click(bx, by); ok(await isOpen() && await nStroke() === 0, `${t}: fareyle de basılıyor`);
     }
+    const dots = []; for (const k of ['p', 'h', 'e']) { await reset(); await setT(k); await p.hover(ex, ey); const s = await ptr(); if (s.parts !== 'dot') dots.push([k, s.parts]); }
+    ok(!dots.length, 'Kalem, fosforlu ve silgide işaretçi yalnızca nokta', dots);
+    // Tam ekran katmanlar boşken gizli olmalı; görünür kalırlarsa her işaretçi hareketi yavaşlar.
+    const layers = () => p.js('[...document.querySelectorAll(".ink, .trail")].filter(c=>getComputedStyle(c).display!=="none").map(c=>c.className).join()');
+    await reset(); const l0 = await layers(); await setT('p'); await p.drag(line(300, ey, 500, ey)); const l1 = await layers(); await setT('h'); await p.drag(line(300, ey + 20, 500, ey + 20)); const l2 = await layers(); await p.js('__ders.ink.clear()'); const l3 = await layers();
+    ok(l0 === '' && l1 === 'ink pn' && l2 === 'ink hl,ink pn' && l3 === '', 'Boş çizim katmanları gizli, çizince görünüyor', [l0, l1, l2, l3]);
     await reset(); await setT('p'); await p.drag(line(bx, by, bx + 5, by + 4, 3)); ok(await isOpen() && await nStroke() === 0, 'Titrek dokunuş da düğmeye basıyor');
     await reset(); await p.drag(line(bx, by, bx + 160, by, 12)); let d = await p.js(S); const pn = await px('.ink.pn', bx + 3, by);
     ok(!await isOpen() && d.length === 1 && pn[3] > 200, 'Düğmenin üstünden sürükleyince baştan itibaren çiziyor', [d.length, pn]);

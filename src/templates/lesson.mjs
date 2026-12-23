@@ -33,8 +33,7 @@ ${b('fs', 'fs', 'Tam ekran (F)', { cls: 'fs' })}</div></nav>`;
 const pointer = `<div class="ptr" aria-hidden="true" hidden><i class="halo"></i><i class="ring"></i><i class="dot"></i>
 <svg class="p-arrow"><path d="M0 0v31l7.400-6.600 5 11.600 6.200-2.700-5-11.400H24Z"/></svg>
 <svg class="p-hand"><path d="M-3.800 19V3.200a3.800 3.800 0 0 1 7.600 0V14a3.500 3.500 0 0 1 6.900.8v.8a3.400 3.400 0 0 1 6.700.9v1a3.200 3.200 0 0 1 6.200 1V27c0 8-5 13-12.600 13H8c-5 0-8.200-2-11-6l-8.400-11.800c-2.600-4 2.400-7.600 5.600-4.400Z"/><path class="ln" d="M3.800 14v7M10.700 15.500V21M17.400 17.500V21"/></svg>
-<svg class="p-text"><path d="M-6-15c3 0 6 1 6 4 0-3 3-4 6-4M0-11v22M-6 15c3 0 6-1 6-4 0 3 3 4 6 4"/></svg>
-<svg class="p-pen"><g transform="rotate(42)"><path d="M0-3-5.500-15v-24a3 3 0 0 1 3-3h5a3 3 0 0 1 3 3v24Z"/><path class="tip" d="M0-3-5.500-15h11Z"/></g></svg></div>`;
+<svg class="p-text"><path d="M-6-15c3 0 6 1 6 4 0-3 3-4 6-4M0-11v22M-6 15c3 0 6-1 6-4 0 3 3 4 6 4"/></svg></div>`;
 
 const slideHtml = (s, i) => `<section class="slide ${s.cls}" data-sec="${s.sec}" aria-label="Slayt ${i + 1}"${i ? ' hidden' : ''}><header>${i ? `<h2${s.titleLang === 'en' ? ' lang="en"' : ''}>${s.title}</h2>` : `<h1>${s.title}</h1>`}${s.lead ? `<p class="lead">${s.lead}</p>` : ''}</header><div class="body">${s.body}</div><template class="note">${s.note}</template></section>`;
 
@@ -60,7 +59,7 @@ export const lessonPage = (L, pdf) => page({
 <main class="stage deck-only">${L.slides.map(slideHtml).join('\n')}</main>
 ${homework(L, pdf)}
 <div class="board"><p>Boş tahta. Kapatmak için B.</p></div>
-<canvas class="ink hl" aria-hidden="true"></canvas><canvas class="ink pn" aria-hidden="true"></canvas><div class="ink-pad"></div><canvas class="trail" aria-hidden="true"></canvas>
+<canvas class="ink hl" aria-hidden="true"></canvas><canvas class="ink pn" aria-hidden="true"></canvas><div class="ink-pad"></div><canvas hidden class="trail" aria-hidden="true"></canvas>
 <aside class="notes deck-only" aria-label="Öğretmen notu"><b>Öğretmen notu</b><div></div></aside>
 ${bar()}
 ${pointer}`,

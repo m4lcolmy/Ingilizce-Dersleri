@@ -34,6 +34,7 @@ function createInk({ view, key, onChange, onTap, onAim, store }) {
   }
   function stroke(st, v, from = 0) {
     const c = st.t === 'hl' ? cH : cP;
+    if (c.canvas.hidden) c.canvas.hidden = false;
     c.strokeStyle = st.c; c.lineCap = c.lineJoin = 'round';
     const n = st.p.length / 3;
     for (let i = from; i < n; i++) seg(c, st, i, v);
@@ -41,9 +42,11 @@ function createInk({ view, key, onChange, onTap, onAim, store }) {
   }
   function redraw() {
     const v = view();
+    const all = [...(erased || page().s), ...(live ? [live] : [])];
+    // Boş katman gizlenir: tam ekran bir katman boşken bile her işaretçi hareketini yavaşlatır.
+    cvH.hidden = !all.some((st) => st.t === 'hl'); cvP.hidden = !all.some((st) => st.t !== 'hl');
     for (const c of [cH, cP]) { c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, innerWidth, innerHeight); }
-    for (const st of erased || page().s) stroke(st, v);
-    if (live) stroke(live, v);
+    for (const st of all) stroke(st, v);
   }
   function resize() {
     dpr = Math.min(window.devicePixelRatio || 1, 2);
