@@ -72,7 +72,32 @@ export const nameTag = (name, label) => svg('0 0 200 200', `
   <text x="100" y="136" text-anchor="middle" font-family="Ubuntu Sans Dersler, sans-serif" font-weight="800" font-size="${name.length > 5 ? 38 : 46}" fill="${C.ink}">${name}</text>`, label || `İsim etiketi: ${name}`);
 
 export const phone = (label) => svg('0 0 200 200', `<rect x="58" y="18" width="84" height="164" rx="16" fill="${C.ink}"/><rect x="66" y="34" width="68" height="126" rx="4" fill="${C.wash}"/><circle cx="100" cy="171" r="5" fill="#fff"/><rect x="76" y="48" width="48" height="10" rx="5" fill="${C.blue}"/><rect x="76" y="66" width="34" height="10" rx="5" fill="${C.sun}"/><rect x="76" y="84" width="42" height="10" rx="5" fill="${C.blue}"/>`, label);
-export const cat = (label) => svg('0 0 200 200', `<path d="M50 190c-6-50 14-72 50-72s56 22 50 72Z" fill="#e39a3b"/><path d="M52 50l-4-34 30 18h44l30-18-4 34c14 44-14 72-48 72S38 94 52 50Z" fill="#f0ad52"/><circle cx="80" cy="74" r="6" fill="${C.ink}"/><circle cx="120" cy="74" r="6" fill="${C.ink}"/><path d="M94 88h12l-6 7Z" fill="${C.pink}"/><path d="M100 95q-8 10-16 4M100 95q8 10 16 4M40 84l26 4M40 98l26-3M160 84l-26 4M160 98l-26-3" fill="none" stroke="${C.ink}" stroke-width="3.500" stroke-linecap="round"/>`, label);
+const CAT = `<path d="M50 190c-6-50 14-72 50-72s56 22 50 72Z" fill="#e39a3b"/><path d="M52 50l-4-34 30 18h44l30-18-4 34c14 44-14 72-48 72S38 94 52 50Z" fill="#f0ad52"/><circle cx="80" cy="74" r="6" fill="${C.ink}"/><circle cx="120" cy="74" r="6" fill="${C.ink}"/><path d="M94 88h12l-6 7Z" fill="${C.pink}"/><path d="M100 95q-8 10-16 4M100 95q8 10 16 4M40 84l26 4M40 98l26-3M160 84l-26 4M160 98l-26-3" fill="none" stroke="${C.ink}" stroke-width="3.500" stroke-linecap="round"/>`;
+export const cat = (label) => svg('0 0 200 200', CAT, label);
+
+/* ---- Zıt sıfatlar ----
+   Büyük/küçük ve uzun/kısa ancak karşılaştırınca anlaşılır: ikisi de çizilir, anlatılan renkli, öbürü soluktur. */
+const ground = `<path d="M10 193h240" stroke="${C.line}" stroke-width="4" stroke-linecap="round"/>`;
+const duo = (a, b, first) => ground + `<g${first ? '' : ' opacity=".22"'}>${a}</g><g${first ? ' opacity=".22"' : ''}>${b}</g>`;
+const person = (x, k) => `<g transform="translate(${x} 192) scale(${k})"><rect x="-19" y="-80" width="17" height="80" rx="6" fill="${C.ink}"/><rect x="2" y="-80" width="17" height="80" rx="6" fill="${C.ink}"/><rect x="-37" y="-134" width="14" height="60" rx="7" fill="${SKIN.a[1]}"/><rect x="23" y="-134" width="14" height="60" rx="7" fill="${SKIN.a[1]}"/><rect x="-26" y="-138" width="52" height="66" rx="13" fill="${C.blue}"/><circle cy="-158" r="21" fill="${SKIN.a[0]}"/><path d="M-22-156c-3-20 8-28 22-28s25 8 22 28c-4-8-9-12-14-13-9 3-18 2-23 0-4 3-6 7-7 13Z" fill="#5a3320"/><circle cx="-7" cy="-156" r="2.600" fill="${C.ink}"/><circle cx="7" cy="-156" r="2.600" fill="${C.ink}"/></g>`;
+const carG = (old) => `<path d="M24 150v-34q0-12 14-14l26-5 26-34q6-8 16-8h52q10 0 16 7l28 35 30 7q14 3 14 16v30Z" fill="${old ? '#b07a4a' : C.blue}" stroke="${C.ink}" stroke-width="4" stroke-linejoin="round"/><path d="M80 97l20-26q3-4 8-4h16v30ZM134 67h22q5 0 8 4l20 26h-50Z" fill="${old ? '#d9d5cf' : '#dff0ff'}" stroke="${C.ink}" stroke-width="3.500" stroke-linejoin="round"/>${[74, 186].map((x) => `<circle cx="${x}" cy="152" r="23" fill="${C.ink}"/><circle cx="${x}" cy="152" r="9" fill="${old ? '#8d8a94' : '#fff'}"/>`).join('')}`
+  + (old ? `<path d="M36 124q12-8 22 0t18 0v12H36ZM204 116q14 4 18 16l-22 2Z" fill="#7d4e2a"/><path d="M146 67l10 12-6 8 8 10" fill="none" stroke="${C.ink}" stroke-width="3"/><path d="M118 108l10 10-8 8 10 12" fill="none" stroke="${C.ink}" stroke-width="3.500" stroke-linecap="round"/><g fill="#c6c8d6"><circle cx="16" cy="118" r="9"/><circle cx="8" cy="96" r="12"/><circle cx="22" cy="72" r="15"/></g>`
+    : `<g fill="${C.sun}" stroke="${C.ink}" stroke-width="2.500" stroke-linejoin="round"><path d="M40 28l6 15 15 6-15 6-6 15-6-15-15-6 15-6Z"/><path d="M216 26l5 12 12 5-12 5-5 12-5-12-12-5 12-5Z"/></g>`);
+const thermo = (hot) => `<rect x="48" y="14" width="40" height="140" rx="20" fill="#fff" stroke="${C.ink}" stroke-width="5"/><circle cx="68" cy="160" r="30" fill="${hot ? '#f07800' : '#3f9bff'}" stroke="${C.ink}" stroke-width="5"/><path d="M68 ${hot ? 40 : 122}v36${hot ? 'v84' : ''}" stroke="${hot ? '#f07800' : '#3f9bff'}" stroke-width="16" stroke-linecap="round"/><path d="M98 44h12M98 70h12M98 96h12M98 122h12" stroke="${C.ink}" stroke-width="4" stroke-linecap="round"/>`
+  + `<g transform="translate(186 92)">${hot ? `<circle r="29" fill="${C.sun}" stroke="${C.ink}" stroke-width="4"/>${[0, 45, 90, 135, 180, 225, 270, 315].map((d) => `<path d="M0-41v-15" transform="rotate(${d})" stroke="#f07800" stroke-width="7" stroke-linecap="round"/>`).join('')}`
+    : [0, 60, 120].map((d) => `<path d="M0-54V54M-13-44 0-31 13-44M-13 44 0 31 13 44" transform="rotate(${d})" fill="none" stroke="#3f9bff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>`).join('')}</g>`;
+const stars = (n) => [0, 1, 2].map((i) => `<path transform="translate(${50 + i * 80} 104) scale(1.080)" d="M0-34 10-11 34-10 15 6 21 30 0 16-21 30-15 6-34-10-10-11Z" fill="${i < n ? C.sun : '#fff'}" stroke="${i < n ? C.ink : C.line}" stroke-width="4" stroke-linejoin="round"/>`).join('');
+const sum = (t, size) => `<rect x="14" y="30" width="232" height="136" rx="10" fill="${C.ink}"/><text x="130" y="${98 + size * .35}" text-anchor="middle" font-family="Ubuntu Sans Dersler, sans-serif" font-weight="800" font-size="${size}" fill="#fff">${t}</text>`;
+const ADJ = {
+  big: () => duo(`<g transform="translate(-22 2)">${CAT}</g>`, `<g transform="translate(168 114) scale(.410)">${CAT}</g>`, true),
+  small: () => duo(`<g transform="translate(-22 2)">${CAT}</g>`, `<g transform="translate(168 114) scale(.410)">${CAT}</g>`, false),
+  tall: () => duo(person(76, 1), person(186, .58), true), short: () => duo(person(76, 1), person(186, .58), false),
+  new: () => carG(false), old: () => carG(true), hot: () => thermo(true), cold: () => thermo(false), good: () => stars(3), bad: () => stars(1),
+  easy: () => sum('2 + 2', 74), difficult: () => sum('793 + 86 + 5478', 31),
+};
+/** Sıfat resmi. "old" burada eski (araba) demektir; yaşlı kişi için oldMan(). */
+export const adj = (word, label) => svg('0 0 260 200', ADJ[word](), label);
+export const oldMan = (label) => svg('0 0 200 200', manG({ skin: 'a', hair: 'buzz', hairColor: '#c3c6d6', beard: true, glasses: true, shirt: '#6b6f8f' }) + `<path d="M80 62q20-6 40 0M84 71q16-4 32 0" fill="none" stroke="${SKIN.a[1]}" stroke-width="3.500" stroke-linecap="round"/>`, label);
 
 /**
  * Piyon şeması: zamirleri cinsiyetsiz taşlarla anlatır.

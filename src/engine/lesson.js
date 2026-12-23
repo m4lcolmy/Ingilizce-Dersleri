@@ -135,12 +135,23 @@
     root.classList.toggle('no-tts', !voice);
   }
   pickVoice(); synth?.addEventListener?.('voiceschanged', pickVoice); addEventListener('offline', pickVoice); addEventListener('online', pickVoice);
-  function hush() { synth?.cancel(); $$('.say.on').forEach((b) => b.classList.remove('on')); }
+  // Çalan düğmeye yeniden basmak durdurur, başka düğmeye basmak ona geçer.
+  // playing: o anki okuma. Kesilen okumanın geç gelen bitiş olayı yenisini etkilemesin diye her okuma kendini tanır.
+  let playing = null;
+  const mark = (b, on) => { b.classList.toggle('on', on); b.setAttribute('aria-label', (on ? 'Durdur: ' : 'Dinle: ') + b.dataset.say); };
+  function hush() { if (playing) { clearTimeout(playing.wait); mark(playing.b, false); playing = null; } synth?.cancel(); }
+  // Bazı tarayıcılar bitiş olayını göndermez; ses gerçekten sürmüyorsa düğme "çalıyor" sayılmaz.
+  const sounding = () => playing && (Date.now() - playing.t < 800 || synth.speaking || synth.pending);
   document.addEventListener('click', (e) => {
     const b = e.target.closest('.say'); if (!b || !voice) return;
-    hush(); const u = new SpeechSynthesisUtterance(b.dataset.say); u.voice = voice; u.lang = voice.lang; u.rate = .8;
-    u.onend = u.onerror = () => b.classList.remove('on'); b.classList.add('on'); synth.speak(u);
+    const stop = sounding() && playing.b === b, busy = synth.speaking || synth.pending;
+    hush(); if (stop) return;
+    const u = new SpeechSynthesisUtterance(b.dataset.say), me = { b, u, t: Date.now() }; u.voice = voice; u.lang = voice.lang; u.rate = .8;
+    u.onend = u.onerror = () => { if (playing === me) { mark(b, false); playing = null; } };
+    playing = me; mark(b, true);
+    if (busy) me.wait = setTimeout(() => synth.speak(u), 80); else synth.speak(u); // iptalin hemen ardından gelen okuma yutulabiliyor
   });
+  addEventListener('pagehide', hush);
 
   /* ---- etkinlikler ---- */
   const W = {

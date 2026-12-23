@@ -57,8 +57,10 @@ Tek kaynak `src/curriculum.mjs` dosyasıdır; bu tablo onunla aynı kalmalıdır
 - **Seviye sınırı.** İngilizce metinde yalnızca öğretilmiş ya da o derste tanıtılan kelime ve yapı kullanılır. Bir ders 10–14 hedef kelime (`words.vocabulary`) getirir. Metnin akması için en çok 8 destek kelimesi (`words.support`: and, today, sınıf dili gibi) eklenebilir; bunlar ezberletilmez. Test ikisini de denetler; listeyi testi susturmak için şişirme.
 - **Henüz öğretilmemiş gramer kullanma.** Zorunluysa kalıp olarak ver ve notta hangi derste açıklanacağını yaz.
 - **Sarmal tekrar.** 2. dersten itibaren her ders 1–2 dakikalık bir ısınmayla (son iki dersten) başlar. Okuma, konuşma ve pratik bölümleri eski gramer ile eski kelimelerden en az 8'ini kullanır. Ödevde en az 2 test sorusu ve 1 yazma görevi eski konulardandır.
-- **Konuşma kademeli zorlaşır:** bakarak, yarı gizli, ezberden.
-- **Okuma metni** 40–60 kelimeyle başlar, 20. derse doğru 120–150 kelimeye çıkar. Okumadan önce tahmin, sonra doğru/yanlış, sonra bilgi aktarma etkinliği vardır.
+- **Konuşma kademeli zorlaşır:** bakarak, sonra fiiller gizliyken. Ezberden söyletme yok.
+- **Okuma metni** 40–60 kelimeyle başlar, 20. derse doğru 120–150 kelimeye çıkar. Okumadan önce kısa tahmin, sonra doğru/yanlış vardır.
+- **Hafıza ölçülmez.** Metinle ilgili soru sorulan her slaytta metin de görünür (`withText()`); öğrenci hatırlamaz, metinde bulur. Aynı bilgiyi ikinci kez soran etkinlik ekleme.
+- **Dolgu etkinlik yok.** Sessiz sinema, canlandırma, yüz ifadesi yapma, oyun, "ne öğrendin" işaretleme listesi gibi slaytlar eklenmez. Her slayt doğrudan gramer, kelime, okuma, konuşma ya da yazma çalıştırır. Süre artarsa var olan alıştırmaya ayrılır.
 - **Ödev** yaklaşık 20 dakikadır: 10 çoktan seçmeli, 5 açık uçlu. Cevap anahtarında açıklama, puanlama, sık hatalar ve ders akışı bulunur.
 - Kişiler (Murat, Can, Ali, Kerem, Elif, Zeynep) dersler boyunca sürer; bilgileri `PROGRESS.md`'dedir ve çelişmemelidir.
 
@@ -86,9 +88,9 @@ docs/                   ÜRETİLEN site; elle düzenleme
 - Bağımlılık yoktur: Node 22+ ve Chrome yeterlidir. `npm install` gerekmez.
 - `docs/dersler/<slug>/index.html` tek dosyadır: slaytlar, ödev (`#odev`), font ve ödev PDF'i içindedir. Dış istek yapamaz.
 - `lesson.mjs` şunları dışa aktarır: `words`, `meta`, `slides`, isteğe bağlı `distractors` (bilerek yanlış yazılan seçenekler) ve `cast`. `homework.mjs`: `intro`, `mc`, `open`, `mistakes`.
-- Etkinlik yardımcıları: `wordCard`, `choice`, `trueFalse`, `order`, `match`, `reveal`; ham HTML ile `builder`, `machine`, `fade`. Yeni etkinlik türünü `lesson.js` içindeki `W` nesnesine ekle ki bütün dersler kullanabilsin.
+- Etkinlik yardımcıları: `wordCard`, `choice`, `trueFalse`, `order`, `match`, `reveal`, `passage`, `withText`; ham HTML ile `builder`, `machine`, `fade`. Yeni etkinlik türünü `lesson.js` içindeki `W` nesnesine ekle ki bütün dersler kullanabilsin.
 - İngilizce metin `lang="en"` taşımalıdır (`en()` yardımcısı); kelime denetimi ve seslendirme buna dayanır.
-- Seslendirme önce cihazdaki İngilizce sesi, o yoksa ve internet varsa tarayıcının çevrimiçi sesini kullanır; hiç ses yoksa düğmeler gizlenir. Ders sesi olmadan da tam çalışmalıdır.
+- Seslendirme önce cihazdaki İngilizce sesi, o yoksa ve internet varsa tarayıcının çevrimiçi sesini kullanır; hiç ses yoksa düğmeler gizlenir. Çalan düğmeye yeniden basmak durdurur; slayt değişince ses kesilir. Ders sesi olmadan da tam çalışmalıdır.
 - **Kalem ve işaretçi** (`ink.js`, `pointer.js`): düğmeye dokunmak basar, üstünden sürüklemek çizer; bu her araçta geçerlidir. Az önce yazılan yerin yanındaki dokunuş yazıdır. Ne olacağına `ink.aim()` karar verir, işaretçi aynı karardan şekil alır; ikisini ayrı hesaplama. Sistem imleci gizlidir, CSS'te `cursor` ile şekil verme. Araç, slayt ya da mod değiştiren her yol önce `ink.finish()` çağırır. Yeni tıklanabilir öğe `button`, `a`, `label` ya da form alanı olmalıdır (`TAPPABLE`). Testte `isaretci` parçası bunları denetler.
 - Çizimler sekme kapanınca silinir (`sessionStorage`), ödev cevapları cihazda kalır (`localStorage`).
 - Motoru değiştirirsen bütün dersleri yeniden üret ve testleri çalıştır.

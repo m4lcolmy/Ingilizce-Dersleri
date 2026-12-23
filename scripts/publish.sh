@@ -7,7 +7,7 @@ case "$(git config user.email)" in *@users.noreply.github.com) ;; *) echo "Yerel
 node scripts/build.mjs
 node scripts/test.mjs
 git add -A
-git diff --cached --quiet || git commit -m "${1:?Commit mesajı gerekli}" -m "Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>"
+git diff --cached --quiet || git commit -m "${1:?Commit mesajı gerekli}" -m "Co-Authored-By: Claude Code <noreply@anthropic.com>"
 git push origin main
 echo "Yayın bekleniyor..."
 same() { [ "$(curl -fsS "$1${2#docs/}?t=$RANDOM$RANDOM" 2>/dev/null | sha256sum)" = "$(sha256sum < "$2")" ] || { echo "$2"; }; }

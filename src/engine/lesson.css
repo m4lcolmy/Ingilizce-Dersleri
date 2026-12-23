@@ -81,6 +81,8 @@ body.notes-on .notes { display: block; }
 .say:hover { background: var(--wash); }
 .say.on { background: var(--s); color: #fff; }
 .say svg { width: 1.05em; height: 1.05em; }
+.say .i-stop, .say.on .i-play { display: none; }
+.say.on .i-stop { display: inline; }
 .no-tts .say { display: none; }
 .hid { visibility: hidden; }
 .open > .hid, .open .hid { visibility: visible; }
@@ -96,6 +98,7 @@ body.notes-on .notes { display: block; }
 .card-face:hover { background: #dde5ff; }
 .card .art { height: 5.4em; }
 .card .w { font-weight: 800; font-size: 1.3em; line-height: 1.15; margin-top: .1em; }
+.card .w { font-variant-ligatures: none; } /* "ffi" bitişik çizilince vurgu renginin sınırı kayıyor */
 .card .w b { color: var(--v); font-weight: 800; }
 .card .tr { font-size: .84em; color: var(--ink-2); min-height: 1.4em; }
 .card .say { position: absolute; left: .2em; top: .2em; }
@@ -184,22 +187,27 @@ body.notes-on .notes { display: block; }
 .gloss { display: grid; gap: .5em; font-size: .85em; }
 .gloss b { font-weight: 800; }
 
-/* tablo */
-table.org { border-collapse: separate; border-spacing: .35em; width: 100%; font-size: 1.1em; }
-.org th { text-align: left; font-weight: 800; padding: .15em .5em; }
-.org td { padding: 0; width: 36%; }
-.org td .rev { display: block; width: 100%; text-align: center; background: var(--wash); border: 0; padding: .5em; }
-.org td .rev .rev-q { display: none; }
-.org td .rev:not(.open) .rev-a { background: none; }
-.org td .rev.open { background: var(--c); }
+/* metin ve soruları yan yana */
+.with-text { display: grid; grid-template-columns: 1fr 1.15fr; gap: 1.4em; align-items: start; }
+.with-text .text { font-size: .95em; line-height: 1.5; }
+.with-text .qs { font-size: .88em; gap: .6em .7em; }
+.with-text .q { padding: .5em .7em .55em; gap: .35em; }
+.with-text .fix:empty { display: none; }
+
+/* resimli seçme sorusu */
+.pq { display: grid; justify-items: center; align-content: start; gap: .5em; }
+.pq .art { height: 6.4em; }
+.pq .q { width: 100%; }
+.pq .q-s { font-size: 1em; }
+
+/* kelime–kelime eşleştirmede resim yerine geçen sıfat */
+.match .big-w { font-size: 1.35em; font-weight: 800; padding: .7em 0 .5em; }
 
 /* konuşma çerçevesi */
 .fade { display: grid; gap: .8em; }
 .fade .lines { display: grid; gap: .34em; font-size: 1.6em; justify-items: start; }
 .fade .blank { display: inline-block; min-width: 4em; border-bottom: .07em solid currentColor; line-height: 1; }
-.fade[data-level="2"] .t.v, .fade[data-level="2"] .t.v2 { color: transparent; }
-.fade[data-level="3"] .lines .t { color: transparent; }
-.fade[data-level="3"] .lines .t .blank { border-color: var(--ink); }
+.fade[data-level="2"] .t.v, .fade[data-level="2"] .t.n { color: transparent; }
 .seg { display: inline-flex; border: .09em solid var(--ink); border-radius: .45em; overflow: hidden; justify-self: start; }
 .seg button { padding: .3em .9em .36em; font-weight: 700; font-size: .85em; }
 .seg button + button { border-left: .09em solid var(--ink); }
@@ -214,10 +222,6 @@ table.org { border-collapse: separate; border-spacing: .35em; width: 100%; font-
 .write .rev { border: 0; padding: 0; display: block; }
 .write .rev .rev-q { display: none; }
 .write .rev-a { padding: .1em .6em; min-width: 12.5em; display: inline-block; }
-
-.check li { list-style: none; }
-.check label { display: grid; grid-template-columns: auto 1fr; gap: .6em; align-items: center; padding: .3em 0; font-size: 1.1em; cursor: pointer; }
-.check input { width: 1.1em; height: 1.1em; accent-color: var(--ok); }
 
 /* kapak */
 .cover .body { grid-template-columns: 1fr 13em; gap: 2em; align-items: center; align-content: center; }
@@ -280,7 +284,7 @@ html.flow .stage { position: static; width: auto; height: auto; transform: none 
 html.flow .slide, html.flow .slide[hidden] { position: static; display: grid !important; font-size: 17px; padding: 2em 1.1em; border-bottom: 6px solid var(--wash); grid-template-rows: auto; }
 html.flow .slide h1 { font-size: 3em; }
 html.flow .slide h2 { font-size: 1.75em; }
-html.flow :is(.qs, .two, .trio, .short, .read, .split, .cover .body, .contrast, .builder .groups) { grid-template-columns: minmax(0, 1fr); }
+html.flow :is(.qs, .two, .trio, .short, .read, .with-text, .split, .cover .body, .contrast, .builder .groups) { grid-template-columns: minmax(0, 1fr); }
 html.flow .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 html.flow .match-pics { grid-template-columns: repeat(3, 1fr); }
 html.flow .pics { grid-template-columns: 1fr 1fr; }
@@ -289,7 +293,6 @@ html.flow :is(.builder, .machine) .sent { font-size: 1.9em; }
 html.flow .sent.big { font-size: 1.5em; }
 html.flow .fade .lines { font-size: 1.3em; }
 html.flow .write li { grid-template-columns: 1fr; gap: .3em; }
-html.flow .org { font-size: .95em; }
 html.flow .cover .art { height: 11em; }
 html.flow .split .o { font-size: 3.4em; text-align: left; }
 html.flow .nav, html.flow .timer, html.flow .fs { display: none; }

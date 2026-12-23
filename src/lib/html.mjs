@@ -8,7 +8,12 @@ export const sent = (parts, { end = '.', size = '', say = false, lang = 'en', cl
   const text = parts.map((p) => plain(p[1])).join(' ') + end;
   return `<span class="sent ${size} ${cls}" lang="${lang}">${parts.map(([r, w], i) => `<span class="t ${r}">${w}${i === parts.length - 1 ? end : ''}</span>`).join(' ')}</span>${say ? sayBtn(text) : ''}`;
 };
-export const sayBtn = (text) => `<button class="say" type="button" data-say="${attr(text)}" aria-label="Dinle: ${attr(text)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4Z" fill="currentColor"/><path d="M16 8.500a5 5 0 0 1 0 7M18.500 6a8.500 8.500 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>`;
+export const sayBtn = (text) => `<button class="say" type="button" data-say="${attr(text)}" aria-label="Dinle: ${attr(text)}"><svg viewBox="0 0 24 24" aria-hidden="true"><g class="i-play"><path d="M4 9v6h4l5 4V5L8 9H4Z" fill="currentColor"/><path d="M16 8.500a5 5 0 0 1 0 7M18.500 6a8.500 8.500 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></g><rect class="i-stop" x="6" y="6" width="12" height="12" rx="2" fill="currentColor"/></svg></button>`;
+
+/** Okuma metni. Her paragrafın kendi dinleme düğmesi vardır. */
+export const passage = (paras) => `<div class="text" lang="en">${paras.map((p) => `<p>${p} ${sayBtn(p)}</p>`).join('')}</div>`;
+/** Metin solda, sorular sağda: öğrenci cevabı hatırlamaz, metinde bulur. */
+export const withText = (paras, body) => `<div class="with-text">${passage(paras)}${body}</div>`;
 
 /** Tıklayınca Türkçesi açılan kelime kartı. word içinde vurgulu hece <b> ile yazılır. */
 export const wordCard = ({ art, word, tr, cls = '' }) => `<div class="card ${cls}"><button type="button" class="card-face" data-w="reveal" aria-expanded="false">${art}<span class="w" lang="en">${word}</span><span class="hid tr">${tr}</span></button>${sayBtn(plain(word))}</div>`;

@@ -44,6 +44,8 @@ if (general) for (const L of lessons) {
   const nn = L.cur.n;
   for (let s = 0; s < 5; s++) { const t = L.slides.filter((x) => x.sec === s).reduce((a, x) => a + x.min, 0); ok(t === 10, `Ders ${nn}: ${s + 1}. bölüm 10 dakika`, `${t} dk`); }
   ok(L.slides.every((s) => s.note), `Ders ${nn}: her slaytta öğretmen notu var`);
+  ok(L.slides.filter((s) => s.sec === 2 && s.body.includes('data-w="choice"')).every((s) => s.body.includes('class="text"')), `Ders ${nn}: okuma sorularında metin ekranda`);
+  const filler = L.slides.filter((s) => /hatırla|ezber|sessiz sinema|canlandır|yüz ifadesi|ne öğrendin/i.test(s.title + s.lead + s.body)).map((s) => s.title); ok(!filler.length, `Ders ${nn}: hafıza ölçen ya da dolgu etkinlik yok`, filler);
   const nv = L.words.vocabulary.length, ns = L.words.support.length; ok(nv >= 10 && nv <= 14 && ns <= 8, `Ders ${nn}: 10-14 hedef, en çok 8 destek kelimesi`, `${nv} / ${ns}`);
   const { mc, open } = L.hw;
   ok(mc.length >= 8 && open.length >= 3, `Ders ${nn}: ödevde test ve yazma soruları yeterli`);
@@ -79,6 +81,11 @@ try {
     const nn = pad2(L.cur.n), url = `${base}dersler/${L.cur.slug}/index.html`;
     console.log(`\nDers ${L.cur.n}: ${part}`);
     await p.size(1366, 768); await p.s('Network.emulateNetworkConditions', { offline: false, latency: 0, downloadThroughput: -1, uploadThroughput: -1 });
+    // Başsız Chrome'da ses yoktur; okuma düğmeleri sahte bir ses motoruyla sınanır. İptal olayı gerçekteki gibi geç gelir.
+    if (part === 'etkinlik') await p.s('Page.addScriptToEvaluateOnNewDocument', { source: `(()=>{let cur=null;window.TTS=[];
+      Object.defineProperty(window,'speechSynthesis',{value:{get speaking(){return !!cur},pending:false,getVoices:()=>[{lang:'en-US',name:'t',voiceURI:'t',localService:true}],addEventListener(){},
+        speak(u){cur=u;TTS.push(u.text)},cancel(){const u=cur;cur=null;if(u)setTimeout(()=>u.onerror?.({error:'canceled'}),30)},end(){const u=cur;cur=null;u?.onend?.()},lose(){cur=null}}});
+      window.SpeechSynthesisUtterance=function(t){this.text=t}})()` });
     p.requests.length = 0; p.errors.length = 0; await p.goto(url);
     const ext = p.requests.filter((r) => !r.startsWith('data:') && r !== url && !r.endsWith('favicon.ico')); ok(!ext.length, 'Dış kaynak isteği yok (tek dosya, internetsiz)', ext);
     await p.js('localStorage.clear();sessionStorage.clear()'); await p.goto(url);
@@ -194,6 +201,20 @@ try {
       q('[data-w=builder]').forEach(e=>q('.g button',e).forEach(b=>{b.click();if(q('.sent',e)[0].textContent.indexOf(b.textContent+' '+b.dataset.v)!==0)bad.push('kurucu '+b.textContent)}));
       q('[data-w=machine]').forEach(e=>{const d=JSON.parse(q('script',e)[0].textContent);for(let i=0;i<d.length*2;i++){q('.m-show',e)[0].click();if(!/^(am|is|are|.+)$/.test(q('.m-v',e)[0].textContent)||q('.m-v',e)[0].textContent==='?')bad.push('makine');q('.m-next',e)[0].click()}});
       return bad})()`); ok(!act.length, 'Bütün ders etkinlikleri çalışıyor', act);
+
+    // sesli okuma
+    const read = await p.js('[...document.querySelectorAll(".slide")].findIndex(s=>s.querySelector(".text"))');
+    const say = (i) => p.js(`document.querySelectorAll('.slide:not([hidden]) .say')[${i}].click()`), tts = () => p.js(`({on:[...document.querySelectorAll('.say')].filter(b=>b.classList.contains('on')).map(b=>[...document.querySelectorAll('.slide:not([hidden]) .say')].indexOf(b)),n:TTS.length,sp:speechSynthesis.speaking,label:document.querySelector('.slide:not([hidden]) .say').getAttribute('aria-label').split(':')[0]})`);
+    await p.js(`__ders.show(${read})`); await say(0); await sleep(50); const a1 = await tts(); await say(0); await sleep(150); const a2 = await tts();
+    ok(a1.sp && a1.on[0] === 0 && a1.label === 'Durdur' && !a2.sp && !a2.on.length && a2.n === a1.n && a2.label === 'Dinle', 'Okutma: ikinci basış durduruyor', [a1, a2]);
+    await say(0); await sleep(50); await say(1); await sleep(200); const a3 = await tts(); ok(a3.sp && a3.on.length === 1 && a3.on[0] === 1, 'Okutma: başka düğmeye basınca ona geçiyor', a3);
+    await say(1); await sleep(20); await say(1); await sleep(200); const a4 = await tts(); ok(a4.sp && a4.on[0] === 1, 'Okutma: durdurup hemen yeniden başlatılabiliyor', a4);
+    await say(0); await say(0); await sleep(200); const a5 = await tts(); ok(!a5.sp && !a5.on.length, 'Okutma: hızlı çift basışta ses sonradan başlamıyor', a5);
+    await say(0); await sleep(50); await p.js('speechSynthesis.end()'); ok(!(await tts()).on.length, 'Okutma: bitince düğme eski hâline dönüyor');
+    await say(0); await sleep(900); await p.js('speechSynthesis.lose()'); await say(0); await sleep(50); ok((await tts()).sp, 'Okutma: bitiş olayı gelmese de düğme takılmıyor');
+    await p.key('ArrowRight', 'ArrowRight', 39); await sleep(60); ok(!(await tts()).sp, 'Okutma: slayt değişince ses kesiliyor');
+    await p.js(`__ders.show(${read});__ders.ink.setTool('pen')`); const [zx, zy] = await p.js('(()=>{const r=document.querySelector(".slide:not([hidden]) .say").getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2]})()');
+    await p.drag([[zx, zy]]); await sleep(50); const b1 = await tts(); await p.drag([[zx, zy]]); await sleep(150); const b2 = await tts(); ok(b1.sp && !b2.sp, 'Okutma: kalemle de başlatılıp durduruluyor', [b1, b2]);
 
     }
     if (part === 'odev') {

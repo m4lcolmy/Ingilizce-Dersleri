@@ -1,5 +1,5 @@
 import { man, twoMen, nameTag, pawns, boxPawn } from '../../src/lib/art.mjs';
-import { en, sent, sayBtn, wordCard, choice, trueFalse, order, match, reveal, slide } from '../../src/lib/html.mjs';
+import { en, sent, sayBtn, wordCard, choice, trueFalse, order, match, reveal, passage, withText, slide } from '../../src/lib/html.mjs';
 
 /* Bu derste tanıtılan her şey. Kelime kontrolü bu listeyi sonraki derslerde de "bilinen" sayar. */
 export const words = {
@@ -38,6 +38,14 @@ const machine = [
   ['She', 'is', 'a doctor', 'O (kadın) bir doktor.'], ['We', 'are', 'tired', 'Biz yorgunuz.'], ['They', 'are', 'angry', 'Onlar kızgın.'],
   ['It', 'is', 'hungry', 'O (kedi) aç.'], ['I', 'am', 'a driver', 'Ben bir şoförüm.'], ['She', 'is', 'sad', 'O (kadın) üzgün.'],
   ['We', 'are', 'happy', 'Biz mutluyuz.'], ['He', 'is', 'angry', 'O (erkek) kızgın.'], ['You', 'are', 'tired', 'Sen yorgunsun.'],
+];
+
+const text = [
+  'Hello! I am Murat. I am a teacher. I am happy <mark>today</mark>.',
+  'Can is a student. He is tired. Elif is a doctor. She is tired, <mark>too</mark>. They are hungry.',
+  'Ali is a chef. He is happy <mark>and</mark> he is a friend.',
+  '“Hello, Ali! We are hungry!”',
+  '“Hello! You are hungry <mark>and</mark> I am a chef!”',
 ];
 
 const S = (s, v, o, opt) => sent([['s', s], ['v', v], ['c', o]], opt);
@@ -112,7 +120,7 @@ export const slides = [
     note: 'Her kelimeyi 2 kez söylet. Meslekte “a” birlikte öğrenilsin: a teacher, a chef. Kuralı 4. derste gelecek. “Chef” sözcüğü “şef” gibi başlar.',
   }),
   slide({
-    sec: 1, min: 2, title: 'Duygular', lead: 'Yüz ifadesini yap ve söyle: <span lang="en"><b>I am happy.</b></span>',
+    sec: 1, min: 2, title: 'Duygular', lead: 'Dinle ve cümleyle söyle:<span lang="en"><b>I am happy.</b></span>',
     body: `<div class="cards tall" style="--n:5">${[['happy', '<b>hap</b>py', 'mutlu'], ['sad', 'sad', 'üzgün'], ['tired', '<b>ti</b>red', 'yorgun'], ['hungry', '<b>hun</b>gry', 'aç'], ['angry', '<b>an</b>gry', 'kızgın']]
       .map(([m, word, tr]) => wordCard({ art: c('plain', m), word, tr })).join('')}</div>`,
     note: 'Hungry ve angry çok karışır: hungry “h” ile ve “ha” gibi, angry geniş “e/a” ile başlar. İkisini art arda söylet.',
@@ -140,54 +148,35 @@ export const slides = [
     note: 'Tam cümle iste: “Murat is a teacher.” Elif’in mesleği resimden anlaşılmaz; okuma için merak bırak.',
   }),
   slide({
-    sec: 2, min: 4, title: en('We are hungry!'), titleLang: 'en', lead: 'Önce dinle. Sonra sesli oku. Son turda her cümlede özneyi ve fiili kalemle işaretle.',
-    body: `<div class="read"><div class="text" lang="en">${[
-      'Hello! I am Murat. I am a teacher. I am happy <mark>today</mark>.',
-      'Can is a student. He is tired. Elif is a doctor. She is tired, <mark>too</mark>. They are hungry.',
-      'Ali is a chef. He is happy <mark>and</mark> he is a friend.',
-      '“Hello, Ali! We are hungry!”',
-      '“Hello! You are hungry <mark>and</mark> I am a chef!”',
-    ].map((p) => `<p>${p} ${sayBtn(p)}</p>`).join('')}</div>
+    sec: 2, min: 5, title: en('We are hungry!'), titleLang: 'en', lead: 'Önce dinle. Sonra sesli oku.',
+    body: `<div class="read">${passage(text)}
     <div class="gloss">${c('ali', 'happy', 'Aşçı Ali')}<p><b lang="en">today</b> bugün</p><p><b lang="en">too</b> de / da</p><p><b lang="en">and</b> ve</p></div></div>`,
-    note: 'Birinci okuma: sen oku, öğrenci takip etsin. İkinci: öğrenci okusun. Üçüncü: özneyi maviyle, am/is/are’ı kırmızıyla işaretlesin. Can isimdir, “can” fiiliyle karıştırma.',
+    note: 'Birinci okuma: sen oku, öğrenci takip etsin. İkinci: öğrenci okusun. Can isimdir, “can” fiiliyle karıştırma.',
   }),
   slide({
-    sec: 2, min: 2, title: 'Doğru mu, yanlış mı?', lead: 'Cevabını metinden göster. Yanlış cümleyi düzelt.',
-    body: `<div class="qs" style="--n:3">${[
+    sec: 2, min: 3, title: 'Doğru mu, yanlış mı?', lead: 'Cevabı metinde bul. Yanlış cümleyi düzelt.',
+    body: withText(text, `<div class="qs" style="--n:2">${[
       { s: 'Murat is a teacher.', ok: true }, { s: 'Can is a doctor.', ok: false, fix: 'Can is a student.' }, { s: 'Elif is tired.', ok: true },
       { s: 'Elif is a student.', ok: false, fix: 'Elif is a doctor.' }, { s: 'Ali is sad.', ok: false, fix: 'Ali is happy.' }, { s: 'Can and Elif are hungry.', ok: true },
-    ].map(trueFalse).join('')}</div>`,
-    note: 'Yalnızca “true/false” yetmez: öğrenci yanlış cümlenin doğrusunu tam cümleyle söylesin.',
-  }),
-  slide({
-    sec: 2, min: 2, title: 'Metinden tabloyu doldur', lead: 'Hatırla ve söyle, sonra kutuya dokun. Ardından tabloya bakıp herkesi anlat.',
-    body: `<table class="org"><thead><tr><th></th><th>Meslek</th><th>Bugün nasıl?</th></tr></thead><tbody>${[
-      ['Murat', 'a teacher', 'happy, hungry'], ['Can', 'a student', 'tired, hungry'], ['Elif', 'a doctor', 'tired, hungry'], ['Ali', 'a chef', 'happy'],
-    ].map(([n, j, f]) => `<tr><th lang="en" scope="row">${n}</th><td>${reveal('<span class="vh">Göster</span>', j)}</td><td>${reveal('<span class="vh">Göster</span>', f)}</td></tr>`).join('')}</tbody></table>`,
-    note: 'Murat da aç: “We are hungry!” cümlesindeki we Murat, Can ve Elif’tir. Tablodan cümle kurdur: “Elif is a doctor. She is tired.”',
+    ].map(trueFalse).join('')}</div>`),
+    note: 'Metin ekranda kalır: amaç hatırlamak değil, metinde bulmak. Öğrenci ilgili cümleyi göstersin, yanlış cümlenin doğrusunu tam cümleyle söylesin.',
   }),
 
   /* ---------------- SPEAKING (10 dk) ---------------- */
   slide({
-    sec: 3, min: 4, title: 'Kendini tanıt', lead: 'Üç kez söyle. Her turda ekranda daha az yardım kalır.',
-    body: `<div class="fade" data-w="fade" data-level="1"><div class="seg" role="group" aria-label="Yardım düzeyi"><button type="button" data-l="1" aria-pressed="true">1. Bakarak</button><button type="button" data-l="2" aria-pressed="false">2. Fiiller gizli</button><button type="button" data-l="3" aria-pressed="false">3. Ezberden</button></div>
+    sec: 3, min: 5, title: 'Kendini tanıt', lead: 'İki kez söyle: önce bakarak, sonra fiiller gizliyken.',
+    body: `<div class="fade" data-w="fade" data-level="1"><div class="seg" role="group" aria-label="Yardım düzeyi"><button type="button" data-l="1" aria-pressed="true">1. Bakarak</button><button type="button" data-l="2" aria-pressed="false">2. Fiiller gizli</button></div>
       <div class="lines">${sent([['x', 'Hello']], { end: '!' })}${['adın', 'a + meslek', 'duygun'].map((b, i) => sent([['s', 'I'], ['v', 'am'], ['c', `<span class="blank"></span><span class="vh" lang="tr">${b}</span>`]], { end: i === 2 ? ' today.' : '.' })).join('')}</div>
       <div class="bank" lang="en">${['a teacher', 'a student', 'a doctor', 'a driver', 'a chef', 'happy', 'sad', 'tired', 'hungry', 'angry'].map((w) => `<span>${w}</span>`).join('')}</div></div>`,
     note: 'Önce kendini tanıtarak örnek ver. Öğrencinin mesleği listede yoksa kelimeyi sen söyle ve boşluğa yaz. Konuşurken kesme; hataları not al, turun sonunda düzelt.',
   }),
   slide({
-    sec: 3, min: 3, title: 'Resimdekini iki cümleyle anlat', lead: `Örnek: ${en('<b>He is a chef. He is angry.</b>')} Söyledikten sonra dokun.`,
+    sec: 3, min: 5, title: 'Resimdekini iki cümleyle anlat', lead: `Örnek: ${en('<b>He is a chef. He is angry.</b>')} Söyledikten sonra dokun.`,
     body: `<div class="pics">${[
       [c('kerem', 'tired', 'Yorgun bir şoför'), 'He is a driver.<br>He is tired.'], [c('hasan', 'happy', 'Mutlu bir doktor'), 'He is a doctor.<br>He is happy.'],
       [c('can', 'hungry', 'Aç bir öğrenci'), 'He is a student.<br>He is hungry.'], [twoMen({ ...cast.plain, mood: 'sad' }, { ...cast.can, outfit: '', mood: 'sad' }, 'İki üzgün adam'), 'They are sad.'],
     ].map(([art, a]) => reveal(art, a)).join('')}</div>`,
-    note: 'Son resimde iki kişi var: “They are …”. Hızlı bitirirse öğrenciden resimdeki kişinin yerine geçmesini iste: “I am a driver. I am tired.”',
-  }),
-  slide({
-    sec: 3, min: 3, title: 'Sessiz sinema', lead: 'Biri bir kelimeyi gizlice seçip canlandırır. Diğeri tahmin eder. Sonra yer değiştirin.',
-    body: `<div class="two"><div class="stack" style="justify-items:start;font-size:1.25em">${sent([['s', 'You'], ['v', 'are'], ['c', 'a driver']], { end: '!' })}${sent([['x', 'No']], { end: '!' })}${sent([['s', 'You'], ['v', 'are'], ['c', 'tired']], { end: '!' })}${sent([['x', 'Yes!']], { end: '' })}${sent([['s', 'I'], ['v', 'am'], ['c', 'tired']])}</div>
-      <div class="bank" lang="en" style="font-size:1.2em">${['a teacher', 'a student', 'a doctor', 'a driver', 'a chef', 'happy', 'sad', 'tired', 'hungry', 'angry'].map((w) => `<span>${w}</span>`).join('')}</div></div>`,
-    note: 'İlk canlandırmayı sen yap. Tek kelimelik tahmini kabul etme; “You are …” ile tam cümle iste. En az üçer tur oynayın.',
+    note: 'Son resimde iki kişi var: “They are …”. Birden fazla öğrenci varsa her resmi başka biri anlatsın.',
   }),
 
   /* ---------------- PRACTICE (10 dk) ---------------- */
@@ -209,16 +198,14 @@ export const slides = [
     note: 'Öğrenci hatanın nedenini Türkçe söyleyebilir. Son cümlede “a” eksik: meslekler “a” ile söylenir. Ayrıntısı 4. derstedir.',
   }),
   slide({
-    sec: 4, min: 3, title: 'Şimdi sen yaz', lead: 'Kalemle ya da klavyeyle yaz. Sonra kutuya dokunup karşılaştır.',
+    sec: 4, min: 4, title: 'Şimdi sen yaz', lead: 'Kalemle ya da klavyeyle yaz. Sonra kutuya dokunup karşılaştır.',
     body: `<ul class="write">${[['Ben yorgunum.', 'I am tired.'], ['O (Kerem) bir şoför.', 'He is a driver.'], ['O (Elif) üzgün.', 'She is sad.'], ['Biz bugün mutluyuz.', 'We are happy today.'], ['Onlar kızgın.', 'They are angry.']]
       .map(([a, b]) => `<li><span>${a}</span><input type="text" lang="en" aria-label="${a} İngilizcesi" autocomplete="off" autocapitalize="off" spellcheck="false">${reveal('<span class="vh">Cevabı göster</span>', b)}</li>`).join('')}</ul>`,
     note: '“I’m tired” gibi kısa hâller de doğrudur. Büyük harf ve noktaya dikkat çek: I her zaman büyük yazılır.',
   }),
   slide({
-    sec: 4, min: 2, title: 'Bugün ne öğrendin?', lead: 'Yapabildiklerini işaretle. Her biri için bir örnek cümle söyle.',
-    body: `<div class="two"><ul class="check">${['Adımı, mesleğimi ve duygumu söylerim.', `${en('Am, is, are')} arasında doğru seçim yaparım.`, `${en('He, she, it')} farkını bilirim.`, '13 yeni kelimeyi tanırım.']
-      .map((g) => `<li><label><input type="checkbox"><span>${g}</span></label></li>`).join('')}</ul>
-      <div class="stack" style="justify-items:start;gap:.8em"><p><b>Ödev:</b> 10 test sorusu ve 5 yazma görevi. Yaklaşık 20 dakika.</p><a class="act" href="#odev" data-a="odev">Ödeve geç</a><p style="color:var(--ink-2)"><b>Sonraki ders:</b> ${meta.next}</p></div></div>`,
-    note: 'İşaretlenmeyen madde sonraki dersin ısınmasına girsin. Ödevi birlikte aç ve ilk soruyu örnek olarak çözün.',
+    sec: 4, min: 1, title: 'Ödev ve sonraki ders',
+    body: `<div class="stack" style="justify-items:start;gap:.8em"><p>10 test sorusu ve 5 yazma görevi. Yaklaşık 20 dakika.</p><a class="act" href="#odev" data-a="odev">Ödeve geç</a><p style="color:var(--ink-2)"><b>Sonraki ders:</b> ${meta.next}</p></div>`,
+    note: 'Ödevi birlikte aç ve ilk soruyu örnek olarak çözün.',
   }),
 ];
