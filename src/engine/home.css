@@ -1,0 +1,31 @@
+.wrap { max-width: 1240px; margin: 0 auto; padding: 0 32px; }
+.top { padding: 56px 0 34px; display: grid; gap: 14px; }
+.top h1 { font-size: clamp(2.7rem, 7.4vw, 5.6rem); max-width: 13em; }
+.top p { font-size: 1.25rem; max-width: 58ch; color: var(--ink-2); }
+.steps { list-style: none; margin: 0; padding: 0 0 60px; }
+.step { display: grid; grid-template-columns: 2.4rem 1fr auto; gap: 6px 18px; align-items: center; padding: 15px 0; border-top: 2px solid var(--wash); }
+.step .n { font-weight: 800; font-size: 1.35rem; font-stretch: 80%; align-self: start; padding-top: .34rem; }
+.step .sent { font-size: clamp(1.15rem, 2vw, 1.55rem); }
+.step h2 { font-size: 1.02rem; font-stretch: 100%; font-weight: 600; letter-spacing: 0; line-height: 1.4; margin-top: 7px; }
+.step h2 span + span { color: var(--ink-2); font-weight: 400; margin-left: .5em; }
+.step.soon .t { background: #fff; color: #6b6b90; box-shadow: inset 0 0 0 2px var(--line); font-weight: 600; }
+.step.soon .t + .t { margin-left: -2px; }
+.step.soon .n, .step.soon h2 { color: #6b6b90; }
+.step .soon-l { color: #6b6b90; font-size: .95rem; }
+.step.ready { background: var(--wash); margin: 0 -24px 6px; padding: 26px 24px; border-radius: 18px; border: 0; }
+.step.ready .sent { font-size: clamp(1.7rem, 4.6vw, 3.3rem); font-weight: 800; }
+.step.ready .t { font-weight: 800; }
+.step.ready .n { font-size: 2.1rem; padding-top: .5rem; }
+.step.ready h2 { font-size: 1.15rem; margin-top: 12px; }
+.go { display: grid; gap: 8px; min-width: 190px; }
+.go a { display: block; text-align: center; text-decoration: none; font-weight: 700; border-radius: 10px; padding: .6em 1em .68em; }
+.go .open { background: var(--ink); color: #fff; font-size: 1.12rem; } .go .open:hover { background: var(--s); }
+.go .hwl { background: #fff; color: var(--ink); box-shadow: inset 0 0 0 2px var(--ink); } .go .hwl:hover { background: var(--c); }
+.files { font-size: .95rem; margin-top: 8px; display: flex; flex-wrap: wrap; gap: 4px 18px; }
+.done-tag { font-weight: 700; color: var(--ok); }
+footer { border-top: 2px solid var(--wash); padding: 26px 0 60px; color: var(--ink-2); display: flex; gap: 8px 28px; flex-wrap: wrap; }
+@media (max-width: 760px) {
+  .wrap { padding: 0 18px; } .top { padding-top: 34px; }
+  .step, .step.ready { grid-template-columns: 1.7rem 1fr; } .step.ready { margin: 0 -12px 6px; padding: 20px 12px; }
+  .step > .go, .step > .soon-l { grid-column: 2; }
+}

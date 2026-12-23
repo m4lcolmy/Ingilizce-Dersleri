@@ -1,0 +1,168 @@
+// Kullanım: node scripts/test.mjs [taban-adres]
+// Testler birbirinden bağımsız parçalara bölünür ve ayrı Chrome'larda aynı anda koşar. --ders=N yalnızca o dersi sınar.
+// Varsayılan olarak docs/ klasörünü file:// ile (sunucusuz) sınar. Adres verilirse yayındaki siteyi sınar.
+import { spawn } from 'node:child_process';
+import { availableParallelism } from 'node:os';
+import { fileURLToPath } from 'node:url';
+import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
+import { join } from 'node:path';
+import { pathToFileURL } from 'node:url';
+import { launch, sleep } from './chrome.mjs';
+import { ROOT, loadLessons } from './lessons.mjs';
+import { pad2 } from '../src/templates/common.mjs';
+
+const arg = (k) => process.argv.find((a) => a.startsWith(`--${k}=`))?.split('=')[1];
+const remote = process.argv.slice(2).find((a) => /^https?:/.test(a))?.replace(/\/?$/, '/'), part = arg('parca'), only = +arg('ders') || 0;
+const base = remote || pathToFileURL(join(ROOT, 'docs/')).href;
+let fail = 0, n = 0;
+const ok = (c, name, info = '') => { n++; if (!c) fail++; console.log(`${c ? '  ok  ' : ' HATA '} ${name}${c ? '' : '  ' + (typeof info === 'string' ? info : JSON.stringify(info))}`); };
+const all = await loadLessons();
+
+/* ---- Koordinatör: parçaları paralel çalıştırır ---- */
+if (!part) {
+  const picked = all.filter((l) => !only || l.cur.n === only);
+  const jobs = [['genel', 0], ...picked.flatMap((l) => ['yerlesim', 'cizim', 'etkinlik', 'odev'].map((x) => [x, l.cur.n]))];
+  let pass = 0, total = 0, broken = 0; const t0 = Date.now();
+  const run = ([name, d]) => new Promise((r) => {
+    const c = spawn(process.execPath, [fileURLToPath(import.meta.url), ...(remote ? [remote] : []), `--parca=${name}`, `--ders=${d}`]); let o = '';
+    c.stdout.on('data', (x) => { o += x; }); c.stderr.on('data', (x) => { o += x; });
+    c.on('close', (code) => { const m = o.match(/(\d+) \/ (\d+) test geçti/); if (m) { pass += +m[1]; total += +m[2]; } if (code) broken++; console.log(o.replace(/\n\d+ \/ \d+ test geçti\.\n?$/, '')); r(); });
+  });
+  const width = Math.max(1, Math.min(5, Math.floor(availableParallelism() / 2)));
+  await Promise.all(Array.from({ length: width }, async () => { while (jobs.length) await run(jobs.shift()); }));
+  console.log(`\n${pass} / ${total} test geçti (${Math.round((Date.now() - t0) / 1000)} sn).`); process.exit(broken || pass !== total ? 1 : 0);
+}
+const lessons = all.filter((l) => part === 'genel' || l.cur.n === only), general = part === 'genel';
+
+/* ---- 1. İçerik kuralları ---- */
+if (general) console.log('\nİçerik');
+const known = new Set();
+const norm = (w) => w.toLocaleLowerCase('en').replace(/’/g, "'");
+for (const L of all) { Object.values(L.words).flat().forEach((w) => w.split(' ').forEach((x) => known.add(norm(x)))); L.allow = new Set(['grammar', 'vocabulary', 'reading', 'speaking', 'practice', ...(L.distractors || [])]); L.known = new Set(known); }
+const progress = existsSync(join(ROOT, 'PROGRESS.md')) ? readFileSync(join(ROOT, 'PROGRESS.md'), 'utf8') : '';
+if (general) for (const L of lessons) {
+  const nn = L.cur.n;
+  for (let s = 0; s < 5; s++) { const t = L.slides.filter((x) => x.sec === s).reduce((a, x) => a + x.min, 0); ok(t === 10, `Ders ${nn}: ${s + 1}. bölüm 10 dakika`, `${t} dk`); }
+  ok(L.slides.every((s) => s.note), `Ders ${nn}: her slaytta öğretmen notu var`);
+  const nv = L.words.vocabulary.length, ns = L.words.support.length; ok(nv >= 10 && nv <= 14 && ns <= 8, `Ders ${nn}: 10-14 hedef, en çok 8 destek kelimesi`, `${nv} / ${ns}`);
+  const { mc, open } = L.hw;
+  ok(mc.length >= 8 && open.length >= 3, `Ders ${nn}: ödevde test ve yazma soruları yeterli`);
+  ok(mc.every((q) => q.ok >= 0 && q.ok < q.opts.length && q.why && new Set(q.opts).size === q.opts.length), `Ders ${nn}: test sorularının tek cevabı ve açıklaması var`);
+  const c = [0, 1, 2].map((i) => mc.filter((q) => q.ok === i).length); ok(Math.min(...c) >= 2, `Ders ${nn}: doğru şıklar dengeli dağılmış`, c);
+  ok(open.every((o) => o.answers.length === o.items.length && o.points), `Ders ${nn}: yazma sorularının cevabı ve puanı var`);
+  ok(new RegExp(`\\|\\s*${nn}\\s*\\|[^\\n]*Tamamlandı`).test(progress), `Ders ${nn}: PROGRESS.md içinde tamamlandı`);
+}
+
+/* ---- 2. Gizli veri taraması ---- */
+if (general) {
+console.log('\nGizlilik');
+const files = []; (function walk(d) { for (const f of readdirSync(d)) { if (f === '.git' || f === 'node_modules') continue; const p = join(d, f); statSync(p).isDirectory() ? walk(p) : files.push(p); } })(ROOT);
+const bad = files.filter((f) => /\.(mjs|js|css|html|md|txt|sh|json)$/.test(f) && /(ghp_|gho_|github_pat_|sk-[A-Za-z0-9]{16}|BEGIN [A-Z ]*PRIVATE KEY|[\w.+-]+@gmail\.com|\/home\/\w+\/)/.test(readFileSync(f, 'utf8').replace(/base64,[A-Za-z0-9+/=]+/g, '')) && !f.endsWith('scripts/test.mjs'));
+ok(!bad.length, 'Anahtar, e-posta ya da kişisel yol yok', bad);
+}
+
+/* ---- 3. Tarayıcı ---- */
+const chrome = await launch();
+try {
+  const p = await chrome.newPage();
+  if (general) {
+  console.log('\nAna sayfa  ' + base);
+  await p.goto(base + 'index.html');
+  ok(await p.js('document.querySelectorAll(".step").length') === 20, '20 ders listeleniyor');
+  ok(await p.js('document.querySelectorAll(".step.ready").length') === lessons.length, 'Hazır dersler açık');
+  const links = await p.js('[...document.querySelectorAll("a")].map(a=>a.href.split("#")[0])');
+  await p.goto(base + 'ogretmen/index.html'); links.push(...await p.js('[...document.querySelectorAll("a")].map(a=>a.href.split("#")[0])'));
+  for (const l of new Set(links)) ok(remote ? (await fetch(l)).ok : existsSync(new URL(l)), 'Bağlantı: ' + l.slice(base.length));
+  }
+
+  if (!general) for (const L of lessons) {
+    const nn = pad2(L.cur.n), url = `${base}dersler/${L.cur.slug}/index.html`;
+    console.log(`\nDers ${L.cur.n}: ${part}`);
+    await p.size(1366, 768); await p.s('Network.emulateNetworkConditions', { offline: false, latency: 0, downloadThroughput: -1, uploadThroughput: -1 });
+    p.requests.length = 0; p.errors.length = 0; await p.goto(url);
+    const ext = p.requests.filter((r) => !r.startsWith('data:') && r !== url && !r.endsWith('favicon.ico')); ok(!ext.length, 'Dış kaynak isteği yok (tek dosya, internetsiz)', ext);
+    await p.js('localStorage.clear();sessionStorage.clear()'); await p.goto(url);
+    await p.js('document.head.insertAdjacentHTML("beforeend","<style>*{transition:none!important;animation:none!important}</style>")');
+    const count = await p.js('document.querySelectorAll(".slide").length');
+    const S = 'JSON.parse(JSON.stringify(__ders.ink.strokes()))', px = (sel, x, y) => p.js(`(()=>{const c=document.querySelector("${sel}"),d=c.width/innerWidth;return [...c.getContext("2d").getImageData(${x}*d,${y}*d,1,1).data]})()`);
+    const line = (x0, y0, x1, y1, k = 30) => Array.from({ length: k + 1 }, (_, i) => [x0 + (x1 - x0) * i / k, y0 + (y1 - y0) * i / k]);
+    if (part === 'yerlesim') {
+    for (const [w, h] of [[1280, 720], [1366, 768], [1920, 1080], [1280, 1024]]) {
+      await p.size(w, h); await sleep(60); const over = [];
+      for (let i = 0; i < count; i++) {
+        const m = await p.js(`(()=>{__ders.show(${i});const s=document.querySelector(".slide:not([hidden])");s.querySelectorAll("[data-w=reveal]").forEach(e=>e.classList.add("open"));s.querySelectorAll("[data-w=choice]").forEach(e=>e.classList.add("done"));const r=s.getBoundingClientRect(),b=s.querySelector(".body");let m=0;s.querySelectorAll("*").forEach(e=>{const q=e.getBoundingClientRect();if(q.width&&!e.closest(".vh,svg"))m=Math.max(m,q.bottom-r.bottom,q.right-r.right)});return Math.max(m,b.scrollHeight-b.clientHeight)})()`);
+        if (m > 1) over.push(`slayt ${i + 1}: ${Math.round(m)}px`);
+      }
+      ok(!over.length, `${w}x${h}: ${count} slaytta taşma yok (cevaplar açıkken)`, over);
+    }
+    const words = await p.js(`(()=>{const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT),o=[];let t;while(t=w.nextNode()){const e=t.parentElement;if(!e.closest('script,style,template,svg')&&e.closest('[lang]').lang==='en')o.push(t.data)}return [...document.querySelectorAll('[lang=en].w')].map(x=>x.textContent).concat(o)})()`);
+    const cards = new Set(await p.js(`[...document.querySelectorAll('.w b')].flatMap(b=>[...b.parentElement.childNodes].map(n=>n.textContent.toLowerCase()))`));
+    const unknown = [...new Set(words.join(' ').match(/[\p{L}]+(?:[’'][\p{L}]+)?/gu).filter((x) => x.length > 1 && !L.known.has(norm(x)) && !L.allow.has(norm(x)) && !cards.has(norm(x))))];
+    ok(!unknown.length, 'Öğretilmemiş İngilizce kelime yok', unknown);
+    // araç çubuğu sığıyor mu
+    await p.size(1280, 720); await sleep(60); ok(await p.js('(()=>{const b=document.querySelector(".bar");return b.scrollWidth<=b.clientWidth})()'), '1280 genişlikte araç çubuğu sığıyor');
+
+    }
+    if (part === 'cizim') {
+    // gezinme
+    await p.goto(url); await p.size(1366, 768); await sleep(60);
+    await p.key('ArrowRight', 'ArrowRight', 39); await p.key('ArrowRight', 'ArrowRight', 39); ok(await p.js('document.querySelector(".count").textContent') === `3 / ${count}`, 'Ok tuşlarıyla slayt geçişi');
+
+    // çizim
+    await p.key('p', 'KeyP', 80); await p.drag(line(20, 700, 1340, 700));
+    let st = await p.js(S); ok(st.length === 1 && st[0].t === 'pen' && st[0].p.length > 30, 'Kalem, sayfanın kenarlarında da çiziyor');
+    ok((await px('.ink.pn', 700, 700))[3] > 200, 'Çizgi ekranda görünüyor');
+    await p.js('document.querySelector("[data-for=pen][data-color=\\"#e0201b\\"]").click()'); await p.js('document.querySelector("[data-w-i=\\"2\\"]").click()');
+    await p.drag(line(300, 300, 600, 300)); st = await p.js(S); const c1 = await px('.ink.pn', 450, 300);
+    ok(st[1].c === '#e0201b' && st[1].w === 9 && c1[0] > 200 && c1[1] < 60, 'Renk ve kalınlık değişiyor', c1);
+    await p.key('h', 'KeyH', 72); await p.drag(line(300, 400, 600, 400)); ok((await p.js(S))[2]?.t === 'hl' && (await px('.ink.hl', 450, 405))[3] > 200, 'Fosforlu kalem ayrı katmanda çiziyor');
+    await p.key('e', 'KeyE', 69); await p.drag(line(450, 280, 450, 320, 6)); st = await p.js(S);
+    ok(st.length === 4 && (await px('.ink.pn', 450, 300))[3] === 0 && (await px('.ink.pn', 350, 300))[3] > 200, 'Silgi yalnızca değdiği yeri siliyor', st.length);
+    await p.key('z', 'KeyZ', 90, 2); ok((await p.js(S)).length === 3 && (await px('.ink.pn', 450, 300))[3] > 200, 'Geri al (Ctrl+Z)');
+    await p.key('y', 'KeyY', 89, 2); ok((await p.js(S)).length === 4, 'Yinele (Ctrl+Y)');
+    await p.size(1920, 1080); await sleep(80); const q = await p.js('(()=>{const r=document.querySelector(".stage").getBoundingClientRect(),s=r.width/1600,a=__ders.ink.strokes()[1].p;return [Math.round(a[3]*s+r.left),Math.round(a[4]*s+r.top)]})()');
+    ok((await px('.ink.pn', q[0], q[1]))[3] > 100, 'Ekran boyutu değişince çizim yerinde kalıyor'); await p.size(1366, 768); await sleep(60);
+    await p.key('ArrowRight', 'ArrowRight', 39); ok((await p.js(S)).length === 0, 'Her slaydın çizimi ayrı'); await p.key('ArrowLeft', 'ArrowLeft', 37); ok((await p.js(S)).length === 4, 'Geri dönünce çizim duruyor');
+    await p.js('document.querySelector("[data-a=clear]").click()'); ok((await p.js(S)).length === 0, 'Temizle'); await p.key('z', 'KeyZ', 90, 2); ok((await p.js(S)).length === 4, 'Temizleme geri alınabiliyor');
+    await p.key('b', 'KeyB', 66); ok(await p.js('getComputedStyle(document.querySelector(".board")).display') === 'block' && (await p.js(S)).length === 0, 'Boş tahta'); await p.key('b', 'KeyB', 66);
+    await p.js('document.querySelector("[data-a=fs]").click()'); await sleep(500); ok(await p.js('!!document.fullscreenElement'), 'Tam ekran açılıyor'); await p.js('document.exitFullscreen()'); await sleep(300);
+    await p.key('v', 'KeyV', 86);
+
+    }
+    if (part === 'etkinlik') {
+    // etkinlikler: hepsi doğru cevapla tamamlanabiliyor mu
+    const act = await p.js(`(()=>{const q=(s,r=document)=>[...r.querySelectorAll(s)],bad=[];
+      q('[data-w=choice]').forEach(e=>{const w=q('.opts button',e).find(b=>b.textContent!==e.dataset.ok);w.click();if(e.classList.contains('done'))bad.push('yanlış kabul: '+e.textContent);const b=q('.opts button',e).find(b=>b.textContent===e.dataset.ok);b?.click();if(!e.classList.contains('done'))bad.push(e.textContent)});
+      q('[data-w=order]').forEach(e=>{const words=e.dataset.accept.split('|')[0].split(' ');words.forEach(w=>q('.order-bank .t',e).find(b=>b.textContent===w)?.click());if(!e.classList.contains('ok'))bad.push(e.dataset.accept)});
+      q('[data-w=match]').forEach(e=>{q('.match-pics button',e).forEach(b=>{b.click();q('.match-words button',e).find(x=>x.dataset.k===b.dataset.k).click()});if(q('.match-pics .done',e).length!==q('.match-pics button',e).length)bad.push('eşleştirme')});
+      q('[data-w=builder]').forEach(e=>q('.g button',e).forEach(b=>{b.click();if(q('.sent',e)[0].textContent.indexOf(b.textContent+' '+b.dataset.v)!==0)bad.push('kurucu '+b.textContent)}));
+      q('[data-w=machine]').forEach(e=>{const d=JSON.parse(q('script',e)[0].textContent);for(let i=0;i<d.length*2;i++){q('.m-show',e)[0].click();if(!/^(am|is|are|.+)$/.test(q('.m-v',e)[0].textContent)||q('.m-v',e)[0].textContent==='?')bad.push('makine');q('.m-next',e)[0].click()}});
+      return bad})()`); ok(!act.length, 'Bütün ders etkinlikleri çalışıyor', act);
+
+    }
+    if (part === 'odev') {
+    // ödev
+    await p.goto('about:blank'); await p.goto(url + '#odev'); ok(await p.js('getComputedStyle(document.querySelector(".hw")).display') === 'block' && await p.js('getComputedStyle(document.querySelector(".score")).display') === 'none', 'Ödev doğrudan bağlantıyla açılıyor');
+    const N = L.hw.mc.length;
+    await p.js('document.querySelector(".grade").click()'); ok(/boş/.test(await p.js('document.querySelector(".score span").textContent')), 'Boş sorular uyarı veriyor');
+    await p.js('document.querySelectorAll(".mc").forEach((f,i)=>f.querySelectorAll("input")[i===0?(+f.dataset.ok+1)%3:+f.dataset.ok].click());document.querySelector(".grade").click()');
+    ok(await p.js('document.querySelector(".score strong").textContent') === `${N - 1} / ${N}` && await p.js('document.querySelectorAll(".fb.bad").length') === 1, 'Otomatik değerlendirme doğru puan veriyor');
+    await p.js('document.querySelector(".retry").click();document.querySelectorAll(".mc").forEach(f=>f.querySelectorAll("input")[+f.dataset.ok].click());document.querySelector(".grade").click()');
+    ok(await p.js('document.querySelector(".score strong").textContent') === `${N} / ${N}`, 'Yeniden çözünce tam puan alınabiliyor');
+    await p.js('(()=>{const t=document.querySelector(".hw textarea");t.value="I am happy.";t.dispatchEvent(new Event("input",{bubbles:true}));__ders.ink.setTool("pen")})()');
+    await p.js('scrollTo(0,300)'); await sleep(60); await p.drag(line(30, 200, 500, 200)); const y0 = await p.js('__ders.ink.strokes()[0].p[1]+document.querySelector(".hw").getBoundingClientRect().top'); await p.js('scrollTo(0,350)'); await sleep(100);
+    ok(Math.abs(y0 - 200) < 2 && (await px('.ink.pn', 250, 150))[3] > 100, 'Ödevde çizim yapılıyor ve sayfayla kayıyor', y0);
+    const link = await p.js('(()=>{const a=document.querySelector(".hw a[download]");return [a.download,atob(a.href.split(",")[1]).slice(0,5),a.href.length]})()'); ok(link[1] === '%PDF-' && link[0].endsWith('.pdf'), 'Gömülü ödev PDF’i indirilebiliyor', link);
+    ok((await p.pdf()).length > 20000, 'Öğrenci cevapları PDF’e yazdırılıyor');
+    await p.goto('about:blank'); await p.goto(url + '#odev'); ok(await p.js('document.querySelector(".hw textarea").value') === 'I am happy.', 'Cevaplar sayfa yenilenince korunuyor');
+    await p.goto(base + 'index.html'); ok((await p.js(`document.querySelector('.done-tag[data-l="${nn}"]').textContent`)).includes(`${N} / ${N}`), 'Ana sayfada ödev sonucu görünüyor');
+
+    }
+    if (part === 'yerlesim') {
+    // telefon
+    await p.size(390, 844, true); await p.goto('about:blank'); await p.goto(url); await sleep(80); ok(await p.js('document.documentElement.scrollWidth<=innerWidth'), 'Telefonda yatay taşma yok', await p.js('[...document.querySelectorAll(".slide *")].filter(e=>e.getBoundingClientRect().right>innerWidth+1&&!e.closest("svg,.vh")).slice(0,4).map(e=>e.className+":"+e.textContent.slice(0,20))'));
+    }
+    ok(!p.errors.length, 'Tarayıcı hatası yok', p.errors);
+  }
+} finally { await chrome.close(); }
+console.log(`\n${n - fail} / ${n} test geçti.`); process.exit(fail ? 1 : 0);

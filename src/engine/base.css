@@ -1,0 +1,32 @@
+/* Ortak tasarım dili. Renkler dil bilgisi rolü taşır: mavi=özne, pembe=fiil, sarı=cümlenin geri kalanı. */
+:root {
+  --ink: #1c1b4a; --ink-2: #55557d; --line: #cbd3f0; --wash: #e9eeff; --paper: #fff;
+  --s: #2f5bea; --v: #d61f5c; --c: #ffc527; --ok: #0a7a50; --ok-wash: #dcf5ea;
+  --font: 'Ubuntu Sans Dersler', 'Ubuntu Sans', system-ui, sans-serif;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; font-family: var(--font); color: var(--ink); background: var(--paper); line-height: 1.45; font-synthesis: none; }
+h1, h2, h3, p, ul, ol, fieldset { margin: 0; padding: 0; border: 0; }
+h1, h2, h3 { font-weight: 800; font-stretch: 80%; line-height: 1.04; letter-spacing: -.012em; text-wrap: balance; }
+button, input, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; background: none; border: 0; padding: 0; }
+a { color: var(--s); text-underline-offset: .15em; }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+svg { display: block; }
+[hidden] { display: none !important; }
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* Cümle parçaları: yan yana geçen bloklar */
+.sent { display: inline-flex; flex-wrap: wrap; font-weight: 700; line-height: 1.1; vertical-align: middle; row-gap: .12em; }
+.t { display: inline-block; padding: .26em .5em .3em; font-weight: 700; line-height: 1.1; color: var(--ink); background: var(--wash); }
+.t.s { background: var(--s); color: #fff; }
+.t.v, .t.n { background: var(--v); color: #fff; }
+.t.c { background: var(--c); }
+.sent .t:first-child { border-radius: .34em 0 0 .34em; }
+.sent .t:last-child { border-radius: 0 .34em .34em 0; }
+.sent .t:only-child { border-radius: .34em; }
+.sent.big { font-size: 2.1em; font-weight: 800; }
+.sent.big .t { font-weight: 800; }
+
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }
