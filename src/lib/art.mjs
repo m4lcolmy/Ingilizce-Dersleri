@@ -1,6 +1,6 @@
 // Proje illüstrasyonları. Hepsi kodla çizilen SVG'dir.
 // KURAL: Kadın görseli çizilmez. Kadın kişiler yalnızca isim etiketiyle (nameTag) gösterilir.
-const C = { ink: '#1c1b4a', blue: '#2f5bea', pink: '#d61f5c', sun: '#ffc527', wash: '#e3eaff', white: '#fff', line: '#aeb8e6' };
+export const C = { ink: '#1c1b4a', blue: '#2f5bea', pink: '#d61f5c', sun: '#ffc527', wash: '#e3eaff', white: '#fff', line: '#aeb8e6' };
 
 const SKIN = { a: ['#f2c6a0', '#e0ab80'], b: ['#d79a6b', '#c28455'], c: ['#9a6440', '#835230'] };
 
@@ -33,13 +33,14 @@ function face(mood, hairColor) {
 }
 
 /** Erkek portresi. 200x200 çizim alanı, <g> döndürür. */
-function manG({ skin = 'a', hair = 'short', hairColor = '#2b2233', shirt = C.blue, mood = 'neutral', beard = false, moustache = false, glasses = false, outfit = '' } = {}) {
+export function manG({ skin = 'a', hair = 'short', hairColor = '#2b2233', shirt = C.blue, mood = 'neutral', beard = false, moustache = false, glasses = false, outfit = '', bust = true } = {}) {
   const [s1, s2] = SKIN[skin];
   let o = `<path d="M22 200c0-38 30-52 78-52s78 14 78 52Z" fill="${shirt}"/>`;
   if (outfit === 'doctor') o = `<path d="M22 200c0-38 30-52 78-52s78 14 78 52Z" fill="#fff" stroke="${C.ink}" stroke-width="3"/><path d="M80 148h40l-20 40Z" fill="#7fb0ff"/><path d="M76 150c-6 22 0 34 12 36M126 150c6 14 4 24-2 30" fill="none" stroke="${C.ink}" stroke-width="5" stroke-linecap="round"/><circle cx="122" cy="186" r="8" fill="${C.sun}" stroke="${C.ink}" stroke-width="3"/>`;
   if (outfit === 'teacher') o += `<path d="M82 148l18 16 18-16 6 10-24 16-24-16Z" fill="#fff"/><path d="M94 166h12l5 34H89Z" fill="${C.pink}"/>`;
   if (outfit === 'student') o += `<path d="M52 154c-4 14-4 30-2 46h16c-3-18-2-34 2-50ZM148 154c4 14 4 30 2 46h-16c3-18 2-34-2-50Z" fill="${C.ink}"/>`;
   if (outfit === 'chef') o = `<path d="M22 200c0-38 30-52 78-52s78 14 78 52Z" fill="#fff" stroke="${C.ink}" stroke-width="3"/><path d="M76 148q24 18 48 0l4 12q-28 18-56 0Z" fill="${C.pink}"/><circle cx="90" cy="184" r="3.5" fill="${C.ink}"/><circle cx="112" cy="184" r="3.5" fill="${C.ink}"/>`;
+  if (!bust) o = ''; // yalnızca baş: figure() gövdeyi kendisi çizer
   o += `<path d="M84 122h32v30q-16 14-32 0Z" fill="${s2}"/>`;
   o += `<circle cx="60" cy="94" r="9" fill="${s2}"/><circle cx="140" cy="94" r="9" fill="${s2}"/>`;
   o += `<rect x="61" y="40" width="78" height="98" rx="37" fill="${s1}"/>`;
@@ -58,7 +59,7 @@ function manG({ skin = 'a', hair = 'short', hairColor = '#2b2233', shirt = C.blu
   return `<g>${o}</g>`;
 }
 
-const svg = (vb, inner, label, cls = 'art') => `<svg class="${cls}" viewBox="${vb}" ${label ? `role="img" aria-label="${label}"` : 'aria-hidden="true"'}>${inner}</svg>`;
+export const svg = (vb, inner, label, cls = 'art') => `<svg class="${cls}" viewBox="${vb}" ${label ? `role="img" aria-label="${label}"` : 'aria-hidden="true"'}>${inner}</svg>`;
 
 export const man = (opts, label) => svg('0 0 200 200', manG(opts), label);
 export const twoMen = (a, b, label) => svg('0 0 320 200', `<g transform="translate(-14 0)">${manG(a)}</g><g transform="translate(134 0)">${manG(b)}</g>`, label);
@@ -114,3 +115,41 @@ export function pawns(list, label) {
   return svg('0 0 260 156', p, label);
 }
 export const boxPawn = (label) => svg('0 0 260 156', `<g transform="translate(74 0)"><path d="M-23 150c0-34 10-46 23-46s23 12 23 46Z" fill="#fff" stroke="${C.line}" stroke-width="5"/><circle cy="86" r="19" fill="#fff" stroke="${C.line}" stroke-width="5"/><path d="M2 14h42a9 9 0 0 1 9 9v18a9 9 0 0 1-9 9H26L12 63V50H2a9 9 0 0 1-9-9V23a9 9 0 0 1 9-9Z" fill="${C.sun}"/><circle cx="12" cy="32" r="3.600" fill="${C.ink}"/><circle cx="23" cy="32" r="3.600" fill="${C.ink}"/><circle cx="34" cy="32" r="3.600" fill="${C.ink}"/></g><rect x="150" y="66" width="48" height="84" rx="9" fill="${C.blue}"/><rect x="157" y="77" width="34" height="58" rx="3" fill="#fff"/>`, label);
+
+/* ---- Tam boy figür ----
+   Açılar derece: 0 aşağı, 90 sağa, -90 sola, 180 yukarı. Kol ve bacak iki parçadır: [üst, alt].
+   Figür sağa bakar; flip ile sola döner. L öndeki (sağ taraftaki), R arkadaki uzuvdur. */
+export const POSES = {
+  stand: { armL: [14, 8], armR: [-14, -8], legL: [6, 4], legR: [-6, -4] },
+  walk: { lean: 4, armL: [-28, -10], armR: [28, 48], legL: [26, 8], legR: [-18, -38] },
+  run: { lean: 14, armL: [-52, 34], armR: [44, 128], legL: [66, -6], legR: [-26, -84] },
+  sit: { hip: [88, 134], armL: [36, 74], armR: [24, 66], legL: [86, 2], legR: [80, -4] },
+  read: { hip: [88, 134], armL: [34, 112], armR: [22, 104], legL: [86, 2], legR: [80, -4] },
+  jump: { hip: [100, 108], armL: [118, 158], armR: [-118, -158], legL: [44, -34], legR: [-44, 34] },
+  wave: { armL: [108, 158], armR: [-14, -8], legL: [6, 4], legR: [-6, -4] },
+  reach: { armL: [84, 92], armR: [66, 88], legL: [8, 4], legR: [-8, -4] },
+  work: { armL: [40, 96], armR: [24, 88], legL: [6, 4], legR: [-6, -4] },
+  carry: { lean: -5, armL: [42, 84], armR: [30, 80], legL: [16, 2], legR: [-12, -18] },
+  climb: { armL: [116, 168], armR: [84, 160], legL: [78, 4], legR: [6, -10] },
+  dance: { lean: -6, armL: [120, 172], armR: [-70, -140], legL: [30, -12], legR: [-16, -4] },
+  kick: { lean: -8, armL: [-46, -24], armR: [58, 84], legL: [64, 48], legR: [-8, -14] },
+  lie: { turn: -90, hip: [106, 150], armL: [10, 6], armR: [-6, -4], legL: [4, 2], legR: [-4, -2] },
+};
+/** props(p): eldeki ya da çevredeki eşyalar; p.handL, p.handR, p.head, p.hip, p.footL, p.footR = [x, y]. back arkaya, props öne çizilir. */
+export function figureG(who = {}, pose = 'stand', { props, back, pants = C.ink, flip = false } = {}) {
+  const P = { hip: [100, 126], lean: 0, ...(typeof pose === 'string' ? POSES[pose] : pose) };
+  const go = ([x, y], a, l) => [x + Math.sin(a * Math.PI / 180) * l, y + Math.cos(a * Math.PI / 180) * l], n = (v) => Math.round(v * 10) / 10;
+  const neck = go(P.hip, 180 - P.lean, 48), sh = go(P.hip, 180 - P.lean, 42), [skin, dark] = SKIN[who.skin || 'a'], shirt = who.outfit === 'chef' ? '#fff' : who.shirt || C.blue;
+  const seg = (a, b, col, w) => `<path d="M${n(a[0])} ${n(a[1])}L${n(b[0])} ${n(b[1])}" stroke="${col}" stroke-width="${w}" stroke-linecap="round"/>`;
+  const line = who.outfit === 'chef' ? (a, b, w) => seg(a, b, C.ink, w + 3) : () => '';
+  const arm = ([a, b], c) => { const e = go(sh, a, 25), h = go(e, b, 24); return [line(sh, e, 14) + seg(sh, e, shirt, 14) + seg(e, h, c, 11) + `<circle cx="${n(h[0])}" cy="${n(h[1])}" r="7.500" fill="${c}"/>`, h]; };
+  const leg = ([a, b], c) => { const k = go(P.hip, a, 32), f = go(k, b, 31); return [seg(P.hip, k, c, 17) + seg(k, f, c, 15) + `<path d="M${n(f[0] - 7)} ${n(f[1] + 8)}v-7a7 7 0 0 1 12-4l9 5a5 5 0 0 1 2 6Z" fill="${C.pink}"/>`, f]; };
+  const [aL, handL] = arm(P.armL, skin), [aR, handR] = arm(P.armR, dark), [lL, footL] = leg(P.legL, pants), [lR, footR] = leg(P.legR, pants);
+  const pts = { handL, handR, footL, footR, hip: P.hip, head: go(neck, 180 - P.lean, 20) };
+  const body = `${lR}${aR}${lL}${line(P.hip, sh, 30)}${seg(P.hip, sh, shirt, 30)}<g transform="translate(${n(neck[0])} ${n(neck[1] + 4)}) rotate(${P.lean}) scale(.4) translate(-100 -146)">${manG({ ...who, bust: false, outfit: who.outfit === 'chef' ? 'chef' : '' })}</g>`;
+  // Kollar gövdenin önünde, eldeki eşya en önde.
+  const all = `<g fill="none">${P.turn ? `<g transform="rotate(${P.turn} ${P.hip[0]} ${P.hip[1]})">${body}${aL}</g>` : body + aL}</g>`;
+  const g = `${back ? back(pts) : ''}${all}${props ? props(pts) : ''}`;
+  return flip ? `<g transform="translate(200 0) scale(-1 1)">${g}</g>` : g;
+}
+export const figure = (who, pose, opts = {}) => svg('0 0 200 200', figureG(who, pose, opts), opts.label);

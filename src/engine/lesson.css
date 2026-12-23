@@ -193,6 +193,11 @@ body.notes-on .notes { display: block; }
 .with-text .q { padding: .5em .7em .55em; gap: .35em; }
 .with-text .fix:empty { display: none; }
 
+/* sahnede en küçük okuma yazısı: ders içi küçültme bunun altına inemez */
+html:not(.flow) .slide .gloss { font-size: max(.85em, 25px); }
+html:not(.flow) .slide .contrast .hint { font-size: max(.62em, 24.5px); }
+html:not(.flow) .with-text .q-s, html:not(.flow) .with-text .opts button, html:not(.flow) .with-text .fix { font-size: max(1em, 25px); }
+
 /* resimli seçme sorusu */
 .pq { display: grid; justify-items: center; align-content: start; gap: .5em; }
 .pq .art { height: 6.4em; }

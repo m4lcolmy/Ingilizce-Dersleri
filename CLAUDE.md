@@ -14,7 +14,7 @@ Soru sormadan şu adımları uygula:
 3. `lessons/<slug>/lesson.mjs` ve `homework.mjs` dosyalarını yaz (slug: `src/curriculum.mjs`).
 4. `node scripts/build.mjs` ve `node scripts/test.mjs` çalıştır (testler paralel koşar; tek ders için `--ders=N`). Yeni slaytların ekran görüntüsüne gözle bak.
 5. `PROGRESS.md`'yi güncelle: tablo satırı, tarih, "Sıradaki ders" ve "Öğretilenler".
-6. ChatGPT denetimini bir kez yap (aşağıda), geçerli bulguları düzelt, testleri yeniden çalıştır.
+6. Bitmiş işi bir kez denetçi gözüyle kendin incele (aşağıda), geçerli bulguları düzelt, testleri yeniden çalıştır.
 7. `scripts/publish.sh "Ders N: konu"` ile commit, push ve canlı site testini yap.
 8. Kullanıcıya kısa rapor ver: yapılanlar, test sonucu, ders bağlantısı.
 
@@ -69,8 +69,8 @@ Tek kaynak `src/curriculum.mjs` dosyasıdır; bu tablo onunla aynı kalmalıdır
 - **Renk dil bilgisidir:** mavi `s` = özne, pembe `v`/`n` = fiil ve olumsuzluk, sarı `c` = cümlenin geri kalanı, soluk `x` = nötr. Bu üç rengi başka anlamda kullanma. Doğru cevap yeşildir (`--ok`).
 - **İmza öğe** birbirine geçen cümle parçalarıdır (`sent()`). Geri kalan her şey sakin kalır: beyaz zemin, düz renk, gölge ve geçiş rengi yok.
 - **Font:** Ubuntu Sans Dersler (dar ve kalın başlık, normal gövde). Gömülüdür; dış font bağlantısı ekleme. Font alt kümesinde ok işareti ve emoji yoktur, simgeleri SVG çiz.
-- **Görseller:** `src/lib/art.mjs` içinde kodla çizilir. **Kadın resmi kullanılmaz;** kadın kişiler `nameTag()` ile, zamirler piyonlarla gösterilir. Fotoğraf ve emoji kullanma.
-- **Slayt** 1600×900 sahnedir. Başlık solda üstte, içerik onun altında başlar; altta kalan boşluk kalemle yazmak içindir. Slayt başına tek iş. En küçük metin yaklaşık 25 px.
+- **Görseller:** `src/lib/art.mjs` içinde kodla çizilir; hareket eden insan `figure(kişi, poz)`, konu çizimleri `src/lib/art/` altındadır (yeni çizmeden önce oraya bak). **Kadın resmi kullanılmaz;** kadın kişiler `nameTag()` ile, zamirler piyonlarla gösterilir. Fotoğraf ve emoji kullanma.
+- **Slayt** 1600×900 sahnedir. Başlık solda üstte, içerik onun altında başlar; altta kalan boşluk kalemle yazmak içindir. Slayt başına tek iş. En küçük metin yaklaşık 25 px; okuma slaytlarında bu tabanı `lesson.css` korur.
 - Başlıklar normal cümle düzenindedir: tamamı büyük harf, süs etiketi ve numara eki yok.
 
 ## Teknik
@@ -78,7 +78,7 @@ Tek kaynak `src/curriculum.mjs` dosyasıdır; bu tablo onunla aynı kalmalıdır
 ```
 src/curriculum.mjs      müfredat ve ana sayfa cümleleri
 src/engine/             ortak CSS ve JS (ink.js çizim, pointer.js işaretçi, lesson.js ders motoru)
-src/lib/                html.mjs içerik yardımcıları, art.mjs çizimler
+src/lib/                html.mjs içerik yardımcıları, art.mjs çizimler, art/ konu çizimleri
 src/templates/          ders, ödev, cevap anahtarı ve ana sayfa şablonları
 lessons/NN-konu/        dersin kaynağı: lesson.mjs + homework.mjs
 scripts/                build.mjs, test.mjs, publish.sh, chrome.mjs
@@ -101,14 +101,10 @@ docs/                   ÜRETİLEN site; elle düzenleme
 - Commit'ler GitHub'ın `noreply` adresiyle atılır (yerel git ayarı). Gerçek e-posta, anahtar, kişisel yol ya da öğrenci bilgisi depoya girmez.
 - Site herkese açıktır; cevap anahtarı `docs/ogretmen/` altındadır, öğrenci sayfalarından yalnızca ana sayfanın altındaki bağlantıyla erişilir.
 
-## Bağımsız denetim (ChatGPT)
+## Son denetim
 
-Teslimden önce bir kez. Standart model kullan; en pahalı modeli seçme. Araç yoksa kendi kontrollerinle devam et.
+Teslimden önce bir kez, kendin yap. ChatGPT'ye (Codex) sorma: kullanıcı 2026-12-23'te kapattı.
 
-```bash
-/usr/lib/chatgpt/resources/codex exec -m gpt-6.2-sol -s read-only -C . "<talimat>"
-```
-
-Talimat: "Bu çalışmayı bağımsız bir denetçi olarak incele. Öznel tasarım tercihlerine, önemsiz ayrıntılara ve gereksiz optimizasyonlara takılma. Yalnızca gerçek pedagojik hataları, işlevsel sorunları, teknik hataları ve gereksinim eksikliklerini bildir. Önemli bir sorun yoksa bunu açıkça belirt."
+Ölçüt: "Bu çalışmayı bağımsız bir denetçi olarak incele. Öznel tasarım tercihlerine, önemsiz ayrıntılara ve gereksiz optimizasyonlara takılma. Yalnızca gerçek pedagojik hataları, işlevsel sorunları, teknik hataları ve gereksinim eksikliklerini bildir. Önemli bir sorun yoksa bunu açıkça belirt."
 
 Yalnızca geçerli bulguları düzelt; ikinci turu sadece önemli bir düzeltmeyi doğrulamak için yap.
