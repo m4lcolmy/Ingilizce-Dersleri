@@ -21,7 +21,7 @@ const all = await loadLessons();
 /* ---- Koordinatör: parçaları paralel çalıştırır ---- */
 if (!part) {
   const picked = all.filter((l) => !only || l.cur.n === only);
-  const jobs = [['genel', 0], ...picked.flatMap((l) => ['yerlesim', 'cizim', 'etkinlik', 'odev'].map((x) => [x, l.cur.n]))];
+  const jobs = [['genel', 0], ...picked.flatMap((l) => ['yerlesim', 'cizim', 'isaretci', 'etkinlik', 'odev'].map((x) => [x, l.cur.n]))];
   let pass = 0, total = 0, broken = 0; const t0 = Date.now();
   const run = ([name, d]) => new Promise((r) => {
     const c = spawn(process.execPath, [fileURLToPath(import.meta.url), ...(remote ? [remote] : []), `--parca=${name}`, `--ders=${d}`]); let o = '';
@@ -101,6 +101,7 @@ try {
     ok(!unknown.length, 'Öğretilmemiş İngilizce kelime yok', unknown);
     // araç çubuğu sığıyor mu
     await p.size(1280, 720); await sleep(60); ok(await p.js('(()=>{const b=document.querySelector(".bar");return b.scrollWidth<=b.clientWidth})()'), '1280 genişlikte araç çubuğu sığıyor');
+    await p.size(1100, 700); await sleep(60); ok(await p.js('(()=>{const b=document.querySelector(".bar");return b.scrollWidth<=b.clientWidth})()'), '1100 genişlikte araç çubuğu sığıyor');
 
     }
     if (part === 'cizim') {
@@ -128,6 +129,61 @@ try {
     await p.js('document.querySelector("[data-a=fs]").click()'); await sleep(500); ok(await p.js('!!document.fullscreenElement'), 'Tam ekran açılıyor'); await p.js('document.exitFullscreen()'); await sleep(300);
     await p.key('v', 'KeyV', 86);
 
+    }
+    if (part === 'isaretci') {
+    // Kalemle düğmeye basma ve sayfa içi işaretçi
+    const TOOLS = [['select', 'v', 'arrow'], ['laser', 'l', 'laser'], ['pen', 'p', 'pen'], ['hl', 'h', 'hl'], ['eraser', 'e', 'eraser']];
+    const setT = (t) => p.key(t, 'Key' + t.toUpperCase(), t.toUpperCase().charCodeAt(0)), nStroke = async () => (await p.js(S)).length;
+    const ptr = () => p.js(`(()=>{const e=document.querySelector('.ptr'),m=new DOMMatrix(getComputedStyle(e).transform),v=[...e.children].some(c=>{const s=getComputedStyle(c);return s.display!=='none'&&s.opacity!=='0'});return {k:e.dataset.kind,on:e.classList.contains('on'),see:!e.hidden&&v,x:Math.round(m.e),y:Math.round(m.f),sys:getComputedStyle(document.elementFromPoint(m.e,m.f)||document.body).cursor}})()`);
+    const good = (s, x, y, k) => s.see && s.sys === 'none' && Math.abs(s.x - x) < 2 && Math.abs(s.y - y) < 2 && (!k || s.k === k);
+    const slide = await p.js('[...document.querySelectorAll(".slide")].findIndex(s=>s.querySelector(".card-face"))');
+    const reset = async () => { await p.js(`__ders.show(${slide});__ders.ink.clear();document.querySelectorAll('.card-face').forEach(e=>e.classList.remove('open'))`); await sleep(20); };
+    ok(await p.js('document.querySelector(".ptr").hidden&&getComputedStyle(document.body).cursor!=="none"'), 'Hareketten önce sistem imleci gizlenmiyor');
+    await reset(); const [bx, by] = await p.js('(()=>{const r=document.querySelector(".slide:not([hidden]) .card-face").getBoundingClientRect();return [Math.round(r.left+r.width/2),Math.round(r.top+r.height/2)]})()');
+    const isOpen = () => p.js('document.querySelector(".slide:not([hidden]) .card-face").classList.contains("open")'), ex = 1330, ey = 660;
+    for (const [t, k, kind] of TOOLS) {
+      await reset(); await setT(k); await p.hover(ex, ey); const free = await ptr(); await p.hover(bx, by); const over = await ptr();
+      ok(good(free, ex, ey, kind) && !free.on && good(over, bx, by, t === 'laser' ? 'laser' : 'hand') && over.on, `${t}: işaretçi görünüyor, düğme üstünde şekil değişiyor`, [free, over]);
+      await p.drag([[bx, by]]); ok(await isOpen() && await nStroke() === 0, `${t}: kalemle dokununca düğmeye basılıyor, iz kalmıyor`);
+      await reset(); await p.click(bx, by); ok(await isOpen() && await nStroke() === 0, `${t}: fareyle de basılıyor`);
+    }
+    await reset(); await setT('p'); await p.drag(line(bx, by, bx + 5, by + 4, 3)); ok(await isOpen() && await nStroke() === 0, 'Titrek dokunuş da düğmeye basıyor');
+    await reset(); await p.drag(line(bx, by, bx + 160, by, 12)); let d = await p.js(S); const pn = await px('.ink.pn', bx + 3, by);
+    ok(!await isOpen() && d.length === 1 && pn[3] > 200, 'Düğmenin üstünden sürükleyince baştan itibaren çiziyor', [d.length, pn]);
+    await p.drag([[bx + 20, by - 25]]); ok(!await isOpen() && await nStroke() === 2, 'Yazının hemen yanındaki nokta (i, nokta) yazı sayılıyor');
+    await sleep(900); ok((await ptr()).k === 'hand', 'Yazı bitince işaretçi kendiliğinden ele dönüyor', await ptr());
+    await p.drag([[bx + 20, by + 50]]); ok(await isOpen() && await nStroke() === 2, 'Yazı bitince aynı düğmeye yeniden basılabiliyor');
+    await reset(); await p.drag(line(bx - 40, by, bx + 40, by, 10)); await setT('e'); await p.drag([[bx, by]]); ok(!await isOpen() && await nStroke() === 2, 'Silgi, düğmenin üstündeki yazıya dokununca siliyor', await nStroke());
+
+    // işaretçi hiçbir geçişte kaybolmaz: hareket etmeden araç, slayt ve tahta değişimi
+    await reset(); const lost = []; await p.hover(ex, ey);
+    for (const [a, ka] of TOOLS) for (const [b, kb, kind] of TOOLS) { await setT(ka); await setT(kb); const s = await ptr(); if (!good(s, ex, ey, kind)) lost.push([a, b, s]); }
+    for (const [, k] of TOOLS) for (const [key, code, vk] of [['ArrowRight', 'ArrowRight', 39], ['ArrowLeft', 'ArrowLeft', 37], ['b', 'KeyB', 66], ['b', 'KeyB', 66]]) { await setT(k); await p.key(key, code, vk); const s = await ptr(); if (!good(s, ex, ey)) lost.push([k, key, s]); }
+    ok(!lost.length, 'Araç, slayt ve tahta değişince işaretçi kaybolmuyor', lost.slice(0, 3));
+    const back = []; for (const [, k] of TOOLS.slice(1)) {
+      await p.js('__ders.show(1)'); await setT(k); await p.hover(400, 650);
+      const [sx, sy] = await p.js('(()=>{const r=document.querySelector("[data-tool=select]").getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2]})()');
+      await p.hover(sx, sy, 'mouse'); const s1 = await ptr(); await p.click(sx, sy); await p.hover(ex, ey, 'mouse'); const s2 = await ptr(); if (!good(s1, sx, sy, 'hand') || !good(s2, ex, ey, 'arrow')) back.push([k, s1, s2]);
+    }
+    ok(!back.length, 'Araç çubuğundan oka dönünce işaretçi görünüyor', back);
+    const miss = []; for (const [x, y] of [[100, 18], [700, 18], [30, 740], [683, 740], [1340, 740], [5, 400]]) { await p.hover(x, y); const s = await ptr(); if (!good(s, x, y)) miss.push([x, y, s]); }
+    ok(!miss.length, 'İşaretçi bölüm şeridinde, çubukta ve kenarda da görünüyor', miss);
+
+    // yarıda kesilen çizgi
+    await reset(); await setT('p');
+    await p.press(300, ey); await p.s('Input.dispatchMouseEvent', { type: 'mouseMoved', x: 380, y: ey, button: 'left', buttons: 1, pointerType: 'pen', force: .6 });
+    await p.key('ArrowRight', 'ArrowRight', 39); await p.release(380, ey); ok(await nStroke() === 0, 'Çizerken slayt değişirse çizgi yeni slayta geçmiyor');
+    await p.key('ArrowLeft', 'ArrowLeft', 37); ok(await nStroke() === 1, 'Yarım kalan çizgi kendi slaydında duruyor'); await p.drag(line(300, ey - 40, 500, ey - 40)); ok(await nStroke() === 2, 'Kesintiden sonra kalem çalışmaya devam ediyor');
+
+    // lazer
+    const ink = () => p.js('(()=>{const c=document.querySelector(".trail");return c.getContext("2d").getImageData(0,0,c.width,c.height).data.some(v=>v)})()');
+    await reset(); await setT('l'); await p.drag(line(300, ey, 700, ey)); const t1 = await ink(); await sleep(1600); ok(t1 && !await ink() && await nStroke() === 0, 'Lazer iz gösteriyor, iz sönüyor ve slayta yazılmıyor', t1);
+    await p.drag(line(300, ey, 700, ey)); await setT('p'); await sleep(60); ok(!await ink(), 'Araç değişince lazer izi ekranda kalmıyor');
+
+    // ödev: yazı alanı
+    await p.js('__ders.setMode("odev");document.querySelector(".hw textarea").scrollIntoView({block:"center"})'); await sleep(60); await setT('p');
+    const [fx, fy] = await p.js('(()=>{const r=document.querySelector(".hw textarea").getBoundingClientRect();return [Math.round(r.left+60),Math.round(r.top+r.height/2)]})()');
+    await p.hover(fx, fy); const ft = await ptr(); await p.drag([[fx, fy]]); ok(ft.k === 'text' && await p.js('document.activeElement===document.querySelector(".hw textarea")'), 'Ödevde kalemle yazı alanına girilebiliyor', ft);
     }
     if (part === 'etkinlik') {
     // etkinlikler: hepsi doğru cevapla tamamlanabiliyor mu

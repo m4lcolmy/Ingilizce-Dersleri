@@ -4,7 +4,8 @@ A0'dan A1'e 20 derslik İngilizce programı. Her ders 50 dakikadır: Grammar, Vo
 
 **Site:** https://m4lcolmy.github.io/Ingilizce-Dersleri/
 
-- Slaytların her yerine kalemle yazılabilir (grafik tablet basıncı desteklenir).
+- Slaytların her yerine kalemle yazılabilir (grafik tablet basıncı desteklenir). Kalem seçiliyken de düğmeye dokununca basılır, sürükleyince çizilir.
+- Lazer işaretçi (L) sönen bir iz bırakır, slayta yazmaz.
 - Her dersin ödevi sayfada çözülür ve test bölümü kendiliğinden değerlendirilir; PDF olarak da indirilir.
 - Her ders tek HTML dosyasıdır ve internetsiz çalışır.
 

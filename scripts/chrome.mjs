@@ -42,6 +42,8 @@ export async function launch() {
       async shot(path) { const { data } = await s('Page.captureScreenshot', { format: 'png' }); (await import('node:fs')).writeFileSync(path, Buffer.from(data, 'base64')); },
       async pdf(opts = {}) { const { data } = await s('Page.printToPDF', { preferCSSPageSize: true, printBackground: true, ...opts }); return Buffer.from(data, 'base64'); },
       async drag(pts) { await mouse('mousePressed', ...pts[0]); for (const p of pts.slice(1)) await mouse('mouseMoved', ...p); await mouse('mouseReleased', ...pts[pts.length - 1]); },
+      hover: (x, y, pointerType = 'pen') => mouse('mouseMoved', x, y, { button: 'none', buttons: 0, force: 0, pointerType }),
+      press: (x, y) => mouse('mousePressed', x, y), release: (x, y) => mouse('mouseReleased', x, y),
       async click(x, y) { await mouse('mousePressed', x, y, { pointerType: 'mouse' }); await mouse('mouseReleased', x, y, { pointerType: 'mouse' }); },
       async key(key, code = key, vk = 0, modifiers = 0) { await s('Input.dispatchKeyEvent', { type: 'keyDown', key, code, windowsVirtualKeyCode: vk, modifiers }); await s('Input.dispatchKeyEvent', { type: 'keyUp', key, code, windowsVirtualKeyCode: vk, modifiers }); },
     };

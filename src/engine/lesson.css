@@ -31,9 +31,33 @@ html.deck-mode, html.deck-mode body { height: 100%; overflow: hidden; }
 .ink { position: fixed; inset: 0; pointer-events: none; }
 .ink.hl { z-index: 20; mix-blend-mode: multiply; }
 .ink.pn { z-index: 21; }
-.ink-pad { position: fixed; inset: 0; z-index: 22; display: none; touch-action: none; cursor: none; }
+.ink-pad { position: fixed; inset: 0; z-index: 22; display: none; touch-action: none; }
 body.drawing .ink-pad { display: block; }
-.nib { position: fixed; z-index: 23; left: 0; top: 0; pointer-events: none; border-radius: 50%; display: none; border: 1.5px solid #0008; box-shadow: 0 0 0 1px #fffc; }
+
+/* ---- İşaretçi: sistem imlecinin yerine geçer (pointer.js) ---- */
+html.own-cursor, html.own-cursor * { cursor: none !important; }
+.trail { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 50; pointer-events: none; }
+.ptr { position: fixed; left: 0; top: 0; width: 0; height: 0; z-index: 60; pointer-events: none; will-change: transform; }
+.ptr > * { position: absolute; left: 0; top: 0; display: none; }
+.ptr svg { width: 1px; height: 1px; overflow: visible; }
+.ptr path { fill: var(--ink); stroke: #fff; stroke-width: 2.6; stroke-linejoin: round; stroke-linecap: round; paint-order: stroke; }
+.ptr .ln { fill: none; stroke-width: 1.8; }
+.ptr .halo { width: 76px; height: 76px; margin: -38px; border-radius: 50%; background: #ff8a0038; box-shadow: inset 0 0 0 2px #ff8a0066; }
+.ptr .ring { display: block; width: 76px; height: 76px; margin: -38px; border-radius: 50%; border: 6px solid #ff8a00; opacity: 0; }
+.ptr .dot { width: var(--d); height: var(--d); margin: calc(var(--d) / -2); border-radius: 50%; background: var(--pc); border: 1.5px solid #0008; box-shadow: 0 0 0 1px #fffc; }
+.ptr:is([data-kind=arrow], [data-kind=hand], [data-kind=laser]) .halo { display: block; }
+.ptr[data-kind=arrow] .p-arrow, .ptr[data-kind=hand] .p-hand, .ptr[data-kind=text] .p-text, .ptr:is([data-kind=pen], [data-kind=hl]) .p-pen { display: block; }
+.ptr:is([data-kind=pen], [data-kind=hl], [data-kind=eraser], [data-kind=laser]) .dot { display: block; }
+.ptr[data-kind=hand] .halo { background: #ff8a0014; box-shadow: inset 0 0 0 3px #ff8a00; }
+.ptr.calm .halo { display: none !important; } /* çubuktaki renk düğmelerini boyamasın */
+.ptr.calm path { fill: #fff; stroke: var(--ink); }
+.ptr .p-text path { fill: none; stroke: var(--ink); stroke-width: 3; }
+.ptr .p-pen .tip { fill: var(--pc); }
+.ptr[data-kind=hl] .dot { opacity: .6; }
+.ptr[data-kind=eraser] .dot { background: #ffffffb0; border: 2.5px solid var(--ink); }
+.ptr[data-kind=laser] .dot { --d: 22px; background: #f3261b; border: 3px solid #fff; box-shadow: none; }
+.ptr[data-kind=laser] .halo { width: 50px; height: 50px; margin: -25px; background: #f3261b38; box-shadow: none; }
+.ptr[data-kind=laser].on .halo { width: 64px; height: 64px; margin: -32px; box-shadow: inset 0 0 0 5px #f3261b; }
 .board { position: fixed; inset: 38px 0 62px; z-index: 15; background: #fff; display: none; }
 .board p { position: absolute; left: 24px; top: 14px; font-size: 15px; color: var(--ink-2); }
 body.board-on .board { display: block; }
@@ -273,10 +297,13 @@ html.flow .bar { overflow-x: auto; scrollbar-width: none; }
 html.flow .bar .grp + .grp { margin-left: 4px; padding-left: 6px; }
 html.flow .board { top: 0; }
 @media (max-width: 760px) { .bar .lbl { display: none; } }
-@media (max-width: 1180px) { .bar .timer-lbl, .bar .lbl { display: none; } .bar .grp + .grp { margin-left: 4px; padding-left: 6px; } .bar { padding: 0 6px; } .bar button, .bar a.b { padding: 0 6px; min-width: 38px; } }
+@media (max-width: 1360px) { .bar .grp + .grp { margin-left: 6px; padding-left: 8px; } .bar button, .bar a.b { padding: 0 7px; min-width: 40px; } .bar .col { min-width: 30px; width: 30px; padding: 0; } .bar .thk { min-width: 32px; width: 32px; padding: 0; } .bar .timer { min-width: 86px; } }
+@media (max-width: 1270px) { .bar .timer-lbl, .bar .lbl { display: none; } .bar .grp + .grp { margin-left: 4px; padding-left: 6px; } .bar { padding: 0 6px; } .bar button, .bar a.b { padding: 0 6px; min-width: 38px; } }
+
+@media (max-width: 1180px) { .bar .grp { gap: 1px; } .bar button, .bar a.b { padding: 0 4px; min-width: 34px; } .bar .col { min-width: 28px; width: 28px; padding: 0; } .bar .thk { min-width: 28px; width: 28px; padding: 0; } .bar .timer { min-width: 74px; } }
 
 @media print {
-  .bar, .strip, .stage, .notes, .board, .nib, .ink-pad, .no-print { display: none !important; }
+  .bar, .strip, .stage, .notes, .board, .ptr, .trail, .ink-pad, .no-print { display: none !important; }
   .ink { display: none; }
   html.hw-mode .hw { padding: 0; max-width: none; font-size: 12.5pt; }
   .hw .item { break-inside: avoid; }

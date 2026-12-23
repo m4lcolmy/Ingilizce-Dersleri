@@ -10,6 +10,7 @@ const I = {
   timer: '<circle cx="12" cy="13" r="7.500"/><path d="M12 9v4l2.500 2M10 2.500h4"/>', notes: '<path d="M5 4h14v16H5ZM8.500 9h7M8.500 13h7M8.500 17h4"/>',
   fs: '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>', hw: '<path d="m4 17 1-4L15 3l3 3L8 16ZM4 21h16"/>',
 };
+I.laser = '<circle cx="8" cy="16" r="3.500" fill="currentColor"/><path d="M12.500 11.500 20 4M8 8.500V6M15.500 16H18"/>';
 const ic = (n) => `<svg viewBox="0 0 24 24" aria-hidden="true">${I[n]}</svg>`;
 const b = (a, icon, label, { text = '', cls = '', attr = '' } = {}) => `<button type="button" data-a="${a}" class="${cls}" title="${label}" aria-label="${label}" ${attr}>${ic(icon)}${text}</button>`;
 
@@ -20,13 +21,20 @@ const colors = (set, arr) => `<div class="grp" data-set="${set}" role="group" ar
 const bar = () => `<nav class="bar" aria-label="Ders araçları">
 <div class="grp"><a class="b home" href="../../index.html" title="Ana sayfa" aria-label="Ana sayfa">${ic('home')}</a>
 <span class="grp nav deck-only">${b('prev', 'prev', 'Önceki slayt (sol ok)')}<span class="count" aria-live="polite"></span>${b('next', 'next', 'Sonraki slayt (sağ ok)')}</span></div>
-<div class="grp" role="group" aria-label="Çizim araçları">${[['select', 'Seç: düğmelere tıkla (V)'], ['pen', 'Kalem (P)'], ['hl', 'Fosforlu kalem (H)'], ['eraser', 'Silgi (E)']].map(([t, l]) => `<button type="button" data-tool="${t}" title="${l}" aria-label="${l}">${ic(t)}</button>`).join('')}</div>
+<div class="grp" role="group" aria-label="Çizim araçları">${[['select', 'Ok: seç ve tıkla (V)'], ['laser', 'Lazer işaretçi: iz bırakmaz (L)'], ['pen', 'Kalem (P)'], ['hl', 'Fosforlu kalem (H)'], ['eraser', 'Silgi (E)']].map(([t, l]) => `<button type="button" data-tool="${t}" title="${l}" aria-label="${l}">${ic(t)}</button>`).join('')}</div>
 ${colors('pen', PEN)}${colors('hl', HL)}
 <div class="grp" role="group" aria-label="Kalınlık">${[['6px', 'İnce'], ['11px', 'Orta'], ['18px', 'Kalın']].map(([d, l], i) => `<button type="button" class="thk" data-w-i="${i}" style="--d:${d}" title="${l}" aria-label="${l}"><i></i></button>`).join('')}</div>
 <div class="grp">${b('undo', 'undo', 'Geri al (Ctrl+Z)')}${b('redo', 'redo', 'Yinele (Ctrl+Y)')}${b('clear', 'clear', 'Bu sayfadaki çizimleri temizle')}${b('board', 'board', 'Boş tahta (B)')}</div>
 <div class="grp end"><span class="grp deck-only">${b('timer', 'timer', 'Bölüm süresi: başlat / duraklat', { text: '<b></b>', cls: 'timer' })}${b('notes', 'notes', 'Öğretmen notu (N). Ekran paylaşımında öğrenci de görür')}</span>
 ${b('odev', 'hw', 'Ödeve geç', { text: '<span class="lbl">Ödev</span>', cls: 'deck-only' })}${b('ders', 'board', 'Derse dön', { text: '<span>Derse dön</span>', cls: 'hw-only' })}
 ${b('fs', 'fs', 'Tam ekran (F)', { cls: 'fs' })}</div></nav>`;
+
+// Sayfanın kendi işaretçisi. Bütün şekillerin ucu (0,0) noktasındadır.
+const pointer = `<div class="ptr" aria-hidden="true" hidden><i class="halo"></i><i class="ring"></i><i class="dot"></i>
+<svg class="p-arrow"><path d="M0 0v31l7.400-6.600 5 11.600 6.200-2.700-5-11.400H24Z"/></svg>
+<svg class="p-hand"><path d="M-3.800 19V3.200a3.800 3.800 0 0 1 7.600 0V14a3.500 3.500 0 0 1 6.900.8v.8a3.400 3.400 0 0 1 6.700.9v1a3.200 3.200 0 0 1 6.200 1V27c0 8-5 13-12.600 13H8c-5 0-8.200-2-11-6l-8.400-11.800c-2.600-4 2.400-7.600 5.600-4.400Z"/><path class="ln" d="M3.800 14v7M10.700 15.500V21M17.400 17.500V21"/></svg>
+<svg class="p-text"><path d="M-6-15c3 0 6 1 6 4 0-3 3-4 6-4M0-11v22M-6 15c3 0 6-1 6-4 0 3 3 4 6 4"/></svg>
+<svg class="p-pen"><g transform="rotate(42)"><path d="M0-3-5.500-15v-24a3 3 0 0 1 3-3h5a3 3 0 0 1 3 3v24Z"/><path class="tip" d="M0-3-5.500-15h11Z"/></g></svg></div>`;
 
 const slideHtml = (s, i) => `<section class="slide ${s.cls}" data-sec="${s.sec}" aria-label="Slayt ${i + 1}"${i ? ' hidden' : ''}><header>${i ? `<h2${s.titleLang === 'en' ? ' lang="en"' : ''}>${s.title}</h2>` : `<h1>${s.title}</h1>`}${s.lead ? `<p class="lead">${s.lead}</p>` : ''}</header><div class="body">${s.body}</div><template class="note">${s.note}</template></section>`;
 
@@ -47,12 +55,13 @@ ${hw.open.map((o, i) => `<div class="item open"><p class="stem">${i + 1}. ${o.q}
 
 export const lessonPage = (L, pdf) => page({
   title: `Ders ${L.cur.n}: ${L.meta.title}`, desc: `A0-A1 İngilizce, Ders ${L.cur.n}: ${L.cur.grammar}. ${L.cur.vocab}.`,
-  style: css('base.css', 'lesson.css'), bodyAttr: `data-lesson="${pad2(L.cur.n)}"`, script: js('ink.js', 'lesson.js'),
+  style: css('base.css', 'lesson.css'), bodyAttr: `data-lesson="${pad2(L.cur.n)}"`, script: js('ink.js', 'pointer.js', 'lesson.js'),
   body: `<div class="strip" role="group" aria-label="Ders bölümleri">${sections.map((s) => `<button type="button"><span><span lang="en">${s.name}</span> <small>10 dk</small></span></button>`).join('')}</div>
 <main class="stage deck-only">${L.slides.map(slideHtml).join('\n')}</main>
 ${homework(L, pdf)}
 <div class="board"><p>Boş tahta. Kapatmak için B.</p></div>
-<canvas class="ink hl" aria-hidden="true"></canvas><canvas class="ink pn" aria-hidden="true"></canvas><div class="ink-pad"></div><div class="nib"></div>
+<canvas class="ink hl" aria-hidden="true"></canvas><canvas class="ink pn" aria-hidden="true"></canvas><div class="ink-pad"></div><canvas class="trail" aria-hidden="true"></canvas>
 <aside class="notes deck-only" aria-label="Öğretmen notu"><b>Öğretmen notu</b><div></div></aside>
-${bar()}`,
+${bar()}
+${pointer}`,
 });

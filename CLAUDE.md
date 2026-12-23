@@ -75,7 +75,7 @@ Tek kaynak `src/curriculum.mjs` dosyasıdır; bu tablo onunla aynı kalmalıdır
 
 ```
 src/curriculum.mjs      müfredat ve ana sayfa cümleleri
-src/engine/             ortak CSS ve JS (ink.js çizim, lesson.js ders motoru)
+src/engine/             ortak CSS ve JS (ink.js çizim, pointer.js işaretçi, lesson.js ders motoru)
 src/lib/                html.mjs içerik yardımcıları, art.mjs çizimler
 src/templates/          ders, ödev, cevap anahtarı ve ana sayfa şablonları
 lessons/NN-konu/        dersin kaynağı: lesson.mjs + homework.mjs
@@ -89,6 +89,7 @@ docs/                   ÜRETİLEN site; elle düzenleme
 - Etkinlik yardımcıları: `wordCard`, `choice`, `trueFalse`, `order`, `match`, `reveal`; ham HTML ile `builder`, `machine`, `fade`. Yeni etkinlik türünü `lesson.js` içindeki `W` nesnesine ekle ki bütün dersler kullanabilsin.
 - İngilizce metin `lang="en"` taşımalıdır (`en()` yardımcısı); kelime denetimi ve seslendirme buna dayanır.
 - Seslendirme önce cihazdaki İngilizce sesi, o yoksa ve internet varsa tarayıcının çevrimiçi sesini kullanır; hiç ses yoksa düğmeler gizlenir. Ders sesi olmadan da tam çalışmalıdır.
+- **Kalem ve işaretçi** (`ink.js`, `pointer.js`): düğmeye dokunmak basar, üstünden sürüklemek çizer; bu her araçta geçerlidir. Az önce yazılan yerin yanındaki dokunuş yazıdır. Ne olacağına `ink.aim()` karar verir, işaretçi aynı karardan şekil alır; ikisini ayrı hesaplama. Sistem imleci gizlidir, CSS'te `cursor` ile şekil verme. Araç, slayt ya da mod değiştiren her yol önce `ink.finish()` çağırır. Yeni tıklanabilir öğe `button`, `a`, `label` ya da form alanı olmalıdır (`TAPPABLE`). Testte `isaretci` parçası bunları denetler.
 - Çizimler sekme kapanınca silinir (`sessionStorage`), ödev cevapları cihazda kalır (`localStorage`).
 - Motoru değiştirirsen bütün dersleri yeniden üret ve testleri çalıştır.
 

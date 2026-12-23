@@ -9,7 +9,14 @@
   const rectView = (el) => { const r = el.getBoundingClientRect(); return { s: 1, x: r.left, y: r.top }; };
   const view = () => board ? { s: 1, x: 0, y: 0 } : mode === 'odev' ? rectView(hw) : flow() ? rectView(stage) : V;
   const key = () => board ? 'tahta' : mode === 'odev' ? 'odev' : flow() ? 'akis' : 's' + idx;
-  const ink = createInk({ view, key, onChange: () => syncBar(), store: `cizim-${LESSON}` });
+  // Kalemle dokunulan öğeye basar; yazı alanıysa imleci içine koyar.
+  function press(el) {
+    pointer.pulse();
+    const field = [el, el.control].find((x) => x && isField(x));
+    if (field) field.focus({ preventScroll: true }); else el.click();
+  }
+  const ink = createInk({ view, key, onChange: () => syncBar(), onTap: press, onAim: () => pointer.refresh(), store: `cizim-${LESSON}` });
+  const pointer = createPointer({ ink });
 
   function layout() {
     root.classList.toggle('flow', innerWidth < 760 || innerHeight < 430);
@@ -19,10 +26,11 @@
       V = { s, x: (innerWidth - 1600 * s) / 2, y: top + (h - 900 * s) / 2 };
       stage.style.transform = `translate(${V.x}px,${V.y}px) scale(${s})`;
     }
-    ink.resize();
+    ink.resize(); pointer.resize();
   }
 
   function show(i, push = true) {
+    ink.finish(); pointer.clearTrail();
     idx = Math.max(0, Math.min(slides.length - 1, i));
     slides.forEach((s, n) => { s.hidden = n !== idx; });
     const sec = +slides[idx].dataset.sec, inSec = slides.filter((s) => +s.dataset.sec === sec);
@@ -39,16 +47,17 @@
     setBoard(false); hush(); ink.redraw(); syncBar();
   }
   function setMode(m, push = true) {
+    ink.finish();
     mode = m; root.classList.toggle('hw-mode', m === 'odev'); hush();
     if (push) history.replaceState(null, '', m === 'odev' ? '#odev' : '#' + (idx + 1));
     board = false; body.classList.remove('board-on'); ink.setTool('select');
     scrollTo(0, 0); layout(); syncBar();
   }
-  function setBoard(on) { board = on; body.classList.toggle('board-on', on); if (on && ink.tool === 'select') ink.setTool('pen'); ink.redraw(); syncBar(); }
+  function setBoard(on) { ink.finish(); board = on; body.classList.toggle('board-on', on); if (on && ink.tool === 'select') ink.setTool('pen'); ink.redraw(); syncBar(); }
   function route() {
     const h = location.hash.slice(1);
     if (h === 'odev') setMode('odev', false);
-    else { mode = 'deck'; root.classList.remove('hw-mode'); show((parseInt(h, 10) || 1) - 1, false); layout(); }
+    else { ink.finish(); mode = 'deck'; root.classList.remove('hw-mode'); show((parseInt(h, 10) || 1) - 1, false); layout(); }
   }
 
   /* ---- süre ---- */
@@ -66,13 +75,15 @@
     const t = ink.tool === 'hl' ? 'hl' : 'pen';
     $$('[data-set]').forEach((g) => { g.hidden = g.dataset.set !== t; g.style.display = g.hidden ? 'none' : ''; });
     $$('[data-color]').forEach((b) => b.setAttribute('aria-pressed', ink.opt[b.dataset.for].color === b.dataset.color));
-    const wt = ink.tool === 'select' ? 'pen' : ink.tool, W = WIDTHS[wt];
+    const wt = drawTool(), W = WIDTHS[wt];
     $$('[data-w-i]').forEach((b) => b.setAttribute('aria-pressed', W[+b.dataset.wI] === ink.opt[wt].w));
     const c = ink.can();
     $('[data-a=undo]').disabled = !c.undo; $('[data-a=redo]').disabled = !c.redo; $('[data-a=clear]').disabled = !c.clear;
     $('[data-a=board]').setAttribute('aria-pressed', board);
     $('[data-a=notes]').setAttribute('aria-pressed', body.classList.contains('notes-on'));
+    pointer.refresh();
   }
+  const drawTool = () => (ink.opt[ink.tool] ? ink.tool : 'pen');
   const WIDTHS = { pen: [3, 5, 9], hl: [16, 26, 42], eraser: [18, 36, 80] };
   const actions = {
     prev: () => show(idx - 1), next: () => show(idx + 1),
@@ -87,8 +98,8 @@
     const a = e.target.closest('[data-a]'); if (a) { e.preventDefault(); actions[a.dataset.a]?.(); return; }
     const b = e.target.closest('.bar button');
     if (b?.dataset.tool) ink.setTool(b.dataset.tool);
-    else if (b?.dataset.color) { ink.opt[b.dataset.for].color = b.dataset.color; if (ink.tool === 'select' || ink.tool === 'eraser') ink.setTool(b.dataset.for); syncBar(); }
-    else if (b?.dataset.wI) { const t = ink.tool === 'select' ? 'pen' : ink.tool; ink.opt[t].w = WIDTHS[t][+b.dataset.wI]; if (ink.tool === 'select') ink.setTool('pen'); syncBar(); }
+    else if (b?.dataset.color) { ink.opt[b.dataset.for].color = b.dataset.color; ink.setTool(b.dataset.for); }
+    else if (b?.dataset.wI) { const t = drawTool(); ink.opt[t].w = WIDTHS[t][+b.dataset.wI]; ink.setTool(t); }
   });
   segs.forEach((b, n) => b.addEventListener('click', () => show(slides.findIndex((s) => +s.dataset.sec === n))));
   document.addEventListener('keydown', (e) => {
@@ -100,7 +111,7 @@
       return;
     }
     if (e.altKey) return;
-    const tools = { v: 'select', p: 'pen', h: 'hl', e: 'eraser' };
+    const tools = { v: 'select', l: 'laser', p: 'pen', h: 'hl', e: 'eraser' };
     if (tools[k]) return ink.setTool(tools[k]);
     if (k === 'b') return actions.board();
     if (k === 'f') return actions.fs();
@@ -110,7 +121,7 @@
     if (k === 'arrowleft' || k === 'pageup') { e.preventDefault(); show(idx - 1); }
     if (k === ' ' && !e.target.closest('button, a, input, label')) { e.preventDefault(); show(idx + 1); }
   });
-  addEventListener('resize', layout); addEventListener('scroll', () => ink.redraw(), { passive: true });
+  addEventListener('resize', layout); addEventListener('scroll', () => { ink.redraw(); pointer.refresh(); }, { passive: true });
   addEventListener('hashchange', route);
   document.addEventListener('fullscreenchange', () => { $('[data-a=fs]').setAttribute('aria-pressed', !!document.fullscreenElement); layout(); });
 
@@ -226,5 +237,5 @@
   $('.print', hw)?.addEventListener('click', () => print());
 
   drawTimer(); route(); layout();
-  window.__ders = { show, ink, setMode, setBoard };
+  window.__ders = { show, ink, pointer, setMode, setBoard };
 })();

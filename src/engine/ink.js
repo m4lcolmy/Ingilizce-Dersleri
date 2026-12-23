@@ -1,8 +1,8 @@
 /* Çizim katmanı. Çizgiler vektör olarak ve içerik koordinatında tutulur;
    böylece pencere boyutu, tam ekran ya da kaydırma değişse de yazı yerinde kalır. */
-function createInk({ view, key, onChange, store }) {
+function createInk({ view, key, onChange, onTap, onAim, store }) {
   const $ = (s) => document.querySelector(s);
-  const cvH = $('.ink.hl'), cvP = $('.ink.pn'), pad = $('.ink-pad'), nib = $('.nib');
+  const cvH = $('.ink.hl'), cvP = $('.ink.pn'), pad = $('.ink-pad');
   const cH = cvH.getContext('2d'), cP = cvP.getContext('2d');
   let pages = {}, tool = 'select', dpr = 1, live = null, erased = null, penSeen = 0;
   const opt = { pen: { color: '#1c1b4a', w: 5 }, hl: { color: '#ffe14d', w: 26 }, eraser: { w: 36 } };
@@ -67,11 +67,7 @@ function createInk({ view, key, onChange, store }) {
       let near = false;
       for (let i = 0; i < st.p.length && !near; i += 3) near = Math.hypot(st.p[i] - x, st.p[i + 1] - y) < R + 60;
       if (!near && st.p.length > 3) { // uzun ve seyrek parçalar için doğruya uzaklık
-        for (let i = 3; i < st.p.length && !near; i += 3) {
-          const ax = st.p[i - 3], ay = st.p[i - 2], bx = st.p[i], by = st.p[i + 1], L = (bx - ax) ** 2 + (by - ay) ** 2 || 1;
-          const k = Math.max(0, Math.min(1, ((x - ax) * (bx - ax) + (y - ay) * (by - ay)) / L));
-          near = Math.hypot(ax + k * (bx - ax) - x, ay + k * (by - ay) - y) < R;
-        }
+        for (let i = 3; i < st.p.length && !near; i += 3) near = segDist(st.p, i, x, y) < R;
       }
       if (!near) { next.push(st); continue; }
       const d = dense(st); let run = [], cut = false; const parts = [];
@@ -88,10 +84,66 @@ function createInk({ view, key, onChange, store }) {
     return hit;
   }
 
+  const segDist = (p, i, x, y) => { // noktanın, i. parçaya uzaklığı
+    const k0 = Math.max(0, i - 3), ax = p[k0], ay = p[k0 + 1], bx = p[i], by = p[i + 1], L = (bx - ax) ** 2 + (by - ay) ** 2 || 1;
+    const k = Math.max(0, Math.min(1, ((x - ax) * (bx - ax) + (y - ay) * (by - ay)) / L));
+    return Math.hypot(ax + k * (bx - ax) - x, ay + k * (by - ay) - y);
+  };
+  const inkAt = (x, y, r) => page().s.some((st) => { for (let i = 0; i < st.p.length; i += 3) if (segDist(st.p, i, x, y) < r + st.w / 2) return true; return false; });
+
+  /* ---- Dokunma mı, çizim mi? ----
+     Düğmenin üstünde kısa dokunuş düğmeye basar; TAP kadar sürüklenirse baştan itibaren çizgi olur.
+     Az önce yazılan yerin hemen yanındaki dokunuş ise yazıdır (i noktası, nokta, virgül). */
+  const TAP = { pen: 10, touch: 12, mouse: 6 }, WRITING_MS = 800, WRITING_PX = 80;
   const pt = (e) => { const v = view(); return [(e.clientX - v.x) / v.s, (e.clientY - v.y) / v.s, e.pointerType === 'pen' && e.pressure ? e.pressure : .5]; };
-  const isEraser = (e) => tool === 'eraser' || (e.pointerType === 'pen' && (e.buttons & 32));
   const near = (v) => Math.round(v * 10) / 10;
-  let active = null, didErase = false;
+  let active = null, mode = null, start = null, didErase = false, wrote = null, wroteTimer = 0;
+
+  function writingNear(x, y) {
+    if (!wrote || wrote.k !== key() || performance.now() - wrote.t > WRITING_MS) return false;
+    return x > wrote.x0 - WRITING_PX && x < wrote.x1 + WRITING_PX && y > wrote.y0 - WRITING_PX && y < wrote.y1 + WRITING_PX;
+  }
+  // Şu anda bu noktaya dokunulursa basılacak öğe (yoksa null: çizilir).
+  function tapTarget(x, y, el, tl) {
+    if (!el) return null;
+    if (tl === 'pen' && writingNear(x, y)) return null;
+    if (tl === 'eraser') { const v = view(); if (inkAt((x - v.x) / v.s, (y - v.y) / v.s, opt.eraser.w / 2)) return null; }
+    return el;
+  }
+  function begin([x, y, pr]) {
+    if (mode === 'eraser') { erased = page().s; didErase = eraseAt(x, y, opt.eraser.w / 2); }
+    else if (mode !== 'laser') { const o = opt[mode]; live = { t: mode, c: o.color, w: o.w, p: [near(x), near(y), Math.round(pr * 100) / 100] }; stroke(live, view()); }
+  }
+  function extend(pts) {
+    if (erased) { for (const [x, y] of pts) didErase = eraseAt(x, y, opt.eraser.w / 2) || didErase; return; }
+    if (!live) return;
+    const from = live.p.length / 3;
+    for (const [x, y, pr] of pts) {
+      const n = live.p.length;
+      if (Math.hypot(x - live.p[n - 3], y - live.p[n - 2]) < 1.2) continue;
+      live.p.push(near(x), near(y), Math.round(pr * 100) / 100);
+    }
+    if (live.p.length / 3 > from) stroke(live, view(), from);
+  }
+  // Süren hareketi bitirir. Araç ya da slayt değişirken de çağrılır; yarım çizgi kaybolmaz ve yanlış slayta geçmez.
+  function finish(tapped = false) {
+    if (active === null) return;
+    const id = active, el = tapped && start?.el; active = null; start = null;
+    if (pad.hasPointerCapture(id)) pad.releasePointerCapture(id);
+    if (erased) { const e2 = erased; erased = null; if (didErase) commit(e2); didErase = false; }
+    if (live) {
+      const st = live, v = view(); live = null;
+      if (st.t === 'pen') {
+        const xs = st.p.filter((_, i) => i % 3 === 0).map((n) => n * v.s + v.x), ys = st.p.filter((_, i) => i % 3 === 1).map((n) => n * v.s + v.y);
+        wrote = { k: key(), t: performance.now(), x0: Math.min(...xs), x1: Math.max(...xs), y0: Math.min(...ys), y1: Math.max(...ys) };
+        clearTimeout(wroteTimer); wroteTimer = setTimeout(onAim, WRITING_MS + 20);
+      }
+      commit([...page().s, st]);
+    }
+    mode = null;
+    if (el) onTap(el);
+    onAim();
+  }
 
   pad.addEventListener('pointerdown', (e) => {
     if (e.button > 0 && e.button !== 5) return;
@@ -100,46 +152,40 @@ function createInk({ view, key, onChange, store }) {
     if (active !== null) return;
     e.preventDefault(); active = e.pointerId; pad.setPointerCapture(active);
     document.activeElement?.blur?.();
-    const [x, y, pr] = pt(e);
-    if (isEraser(e)) { erased = page().s; didErase = eraseAt(x, y, opt.eraser.w / 2); }
-    else { const o = opt[tool]; live = { t: tool, c: o.color, w: o.w, p: [near(x), near(y), Math.round(pr * 100) / 100] }; stroke(live, view()); }
+    mode = e.pointerType === 'pen' && (e.buttons & 32) ? 'eraser' : tool;
+    const el = tapTarget(e.clientX, e.clientY, hitTest(e.clientX, e.clientY).el, mode);
+    start = { x: e.clientX, y: e.clientY, el, pts: [pt(e)] };
+    if (!el) begin(start.pts[0]);
+    onAim();
   });
   pad.addEventListener('pointermove', (e) => {
-    showNib(e);
+    if (e.pointerType === 'pen') penSeen = Date.now();
     if (e.pointerId !== active) return;
-    const list = e.getCoalescedEvents?.() || []; if (!list.length) list.push(e);
-    if (erased) { for (const c of list) { const [x, y] = pt(c); didErase = eraseAt(x, y, opt.eraser.w / 2) || didErase; } return; }
-    if (!live) return;
-    const from = live.p.length / 3;
-    for (const c of list) {
-      const [x, y, pr] = pt(c), n = live.p.length;
-      if (Math.hypot(x - live.p[n - 3], y - live.p[n - 2]) < 1.2) continue;
-      live.p.push(near(x), near(y), Math.round(pr * 100) / 100);
+    const list = e.getCoalescedEvents?.() || [], pts = (list.length ? list : [e]).map(pt);
+    if (start.el) {
+      start.pts.push(...pts);
+      if (Math.hypot(e.clientX - start.x, e.clientY - start.y) < (TAP[e.pointerType] || 6)) return;
+      start.el = null; begin(start.pts[0]); extend(start.pts.slice(1)); onAim(); return;
     }
-    if (live.p.length / 3 > from) stroke(live, view(), from);
+    extend(pts);
   });
-  const up = (e) => {
-    if (e.pointerId !== active) return; active = null;
-    if (erased) { const e2 = erased; erased = null; if (didErase) commit(e2); didErase = false; return; }
-    if (live) { const st = live; live = null; commit([...page().s, st]); }
-  };
-  pad.addEventListener('pointerup', up); pad.addEventListener('pointercancel', up);
-  pad.addEventListener('pointerleave', () => { nib.style.display = 'none'; });
+  pad.addEventListener('pointerup', (e) => { if (e.pointerId === active) finish(true); });
+  for (const t of ['pointercancel', 'lostpointercapture']) pad.addEventListener(t, (e) => { if (e.pointerId === active) finish(); });
   pad.addEventListener('contextmenu', (e) => e.preventDefault());
 
-  function showNib(e) {
-    const er = isEraser(e), o = er ? opt.eraser : opt[tool]; if (!o) return;
-    const d = Math.max(7, o.w * view().s);
-    nib.style.cssText = `display:block;width:${d}px;height:${d}px;background:${er ? '#ffffffb0' : o.color + (tool === 'hl' ? '90' : '')};transform:translate(${e.clientX - d / 2}px,${e.clientY - d / 2}px)`;
-  }
-
   return {
-    opt, redraw, resize,
+    opt, redraw, resize, finish,
+    get busy() { return active; },
+    // İşaretçinin şekli buradan gelir: dokununca ne olacaksa onu gösterir.
+    aim(x, y, el) {
+      const tl = active === null ? tool : mode, o = opt[tl] || {};
+      return { el: active === null ? tapTarget(x, y, el, tl) : start.el, tool: tl, color: o.color, size: o.w && o.w * view().s };
+    },
     get tool() { return tool; },
-    setTool(t) { tool = t; document.body.classList.toggle('drawing', t !== 'select'); nib.style.display = 'none'; onChange(); },
-    undo() { const p = page(); if (!p.u.length) return; p.r.push(p.s); p.s = p.u.pop(); save(); redraw(); onChange(); },
-    redo() { const p = page(); if (!p.r.length) return; p.u.push(p.s); p.s = p.r.pop(); save(); redraw(); onChange(); },
-    clear() { if (page().s.length) commit([]); },
+    setTool(t) { finish(); tool = t; document.body.classList.toggle('drawing', t !== 'select'); onChange(); },
+    undo() { finish(); wrote = null; const p = page(); if (!p.u.length) return; p.r.push(p.s); p.s = p.u.pop(); save(); redraw(); onChange(); },
+    redo() { finish(); const p = page(); if (!p.r.length) return; p.u.push(p.s); p.s = p.r.pop(); save(); redraw(); onChange(); },
+    clear() { finish(); wrote = null; if (page().s.length) commit([]); },
     can() { const p = page(); return { undo: !!p.u.length, redo: !!p.r.length, clear: !!p.s.length }; },
     strokes: () => page().s,
   };
