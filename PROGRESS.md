@@ -40,7 +40,7 @@ Amaç: öğrenci 20. dersin sonunda KidsFreeQuranEducation kanalındaki "Assalam
 | 19 | Will, If | Yağmur, nimetler | 13, 12 | Yenilenecek |  |
 | 20 | General Revision & Speaking | Öğrenilen tüm kelimeler | 11 | Yenilenecek |  |
 
-- **Yenilenecek:** sitede hâlâ eski yöndeki ders durur; adı ve klasörü `curriculum.mjs` içindeki `old` alanındadır.
+- **Yenilenecek:** ana sayfada yeni adıyla “Hazırlanıyor” görünür. Eski yöndeki hâli sayfanın altındaki “Eski dersler” listesinde açık durur; adı ve klasörü `curriculum.mjs` içindeki `old` alanındadır.
 - **Kelimeler:** Vocabulary sütunu temadır, asıl kelimeler sahneden seçilir. 7–20. derslerin bölümlerinin dökümü henüz çıkarılmadı; dersi yazarken gramerin o bölümde gerçekten geçtiğini doğrula, geçmiyorsa bölümü değiştir.
 - **Geçmiş zaman iki derstir (17–18);** will ve if birlikte işlenir (19).
 - **Eski müfredattan taşınanlar:** always/never → 9, günün zamanları → 11, some/any → 15.

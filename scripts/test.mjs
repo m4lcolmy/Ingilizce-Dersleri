@@ -86,8 +86,10 @@ try {
   if (general) {
   console.log('\nAna sayfa  ' + base);
   await p.goto(base + 'index.html');
-  ok(await p.js('document.querySelectorAll(".step").length') === curriculum.length && curriculum.filter((c) => !c.review).length === 20, '20 ders ve ara dersler listeleniyor');
-  ok(await p.js('document.querySelectorAll(".step.ready").length') === lessons.length, 'Hazır dersler açık');
+  ok(await p.js('document.querySelectorAll(".plan .step").length') === curriculum.length && curriculum.filter((c) => !c.review).length === 20, '20 ders ve ara dersler listeleniyor');
+  ok(JSON.stringify(await p.js('[...document.querySelectorAll(".plan .step h2 span:first-child")].map(e=>e.textContent)')) === JSON.stringify(curriculum.map((c) => c.grammar)), 'Ana sayfa yeni müfredatı gösteriyor');
+  ok(await p.js('document.querySelectorAll(".plan .step.ready").length') === lessons.filter((l) => !l.cur.old).length, 'Yenilenen dersler açık');
+  ok(await p.js('document.querySelectorAll(".old .step").length') === lessons.filter((l) => l.cur.old).length, 'Yenilenmemiş dersler eski dersler listesinde');
   const links = await p.js('[...document.querySelectorAll("a")].map(a=>a.href.split("#")[0])');
   await p.goto(base + 'ogretmen/index.html'); links.push(...await p.js('[...document.querySelectorAll("a")].map(a=>a.href.split("#")[0])'));
   for (const l of new Set(links)) ok(remote ? (await fetch(l)).ok : existsSync(new URL(l)), 'Bağlantı: ' + l.slice(base.length));

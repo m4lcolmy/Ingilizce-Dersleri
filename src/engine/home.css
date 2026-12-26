@@ -8,6 +8,10 @@
 .step .sent { font-size: clamp(1.15rem, 2vw, 1.55rem); }
 .step h2 { font-size: 1.02rem; font-stretch: 100%; font-weight: 600; letter-spacing: 0; line-height: 1.4; margin-top: 7px; }
 .step h2 span + span { color: var(--ink-2); font-weight: 400; margin-left: .5em; }
+.step h3 { font-size: 1.02rem; font-stretch: 100%; font-weight: 600; letter-spacing: 0; line-height: 1.4; margin: 0; }
+.step h3 span + span { color: var(--ink-2); font-weight: 400; margin-left: .5em; }
+.old > h2 { font-size: 1.8rem; } .old > p { color: var(--ink-2); margin: .4em 0 1em; }
+.old .step .n { padding-top: 0; }
 .step.soon .t { background: #fff; color: #6b6b90; box-shadow: inset 0 0 0 2px var(--line); font-weight: 600; }
 .step.soon .t + .t { margin-left: -2px; }
 .step.soon .n, .step.soon h2 { color: #6b6b90; }
@@ -26,6 +30,6 @@
 footer { border-top: 2px solid var(--wash); padding: 26px 0 60px; color: var(--ink-2); display: flex; gap: 8px 28px; flex-wrap: wrap; }
 @media (max-width: 760px) {
   .wrap { padding: 0 18px; } .top { padding-top: 34px; }
-  .step, .step.ready { grid-template-columns: 1.7rem 1fr; } .step.ready { margin: 0 -12px 6px; padding: 20px 12px; }
+  .step, .step.ready { grid-template-columns: 1.7rem 1fr; } .step.ready { margin: 0 -12px 6px; padding: 20px 12px; } .step.ready .n { font-size: 1.35rem; }
   .step > .go, .step > .soon-l { grid-column: 2; }
 }
