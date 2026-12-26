@@ -1,41 +1,68 @@
 # İlerleme
 
-**Sıradaki ders: yok.** 20 dersin tamamı hazır.
+**Sıradaki iş:** Ders 4. Yeni Ders 1 ve ara ders (3.5) hazır. Yeni Ders 2 ve 3 gelecek yılın öğrencileri içindir; Ders 20'den sonra yazılacak.
 
-| Ders | Grammar | Vocabulary | Durum | Tarih |
-|---|---|---|---|---|
-| 1 | Subject Pronouns & Am/Is/Are | İnsanlar, meslekler, duygular | Tamamlandı | 2026-12-23 |
-| 2 | Am/Is/Are — Negative | Sıfatlar ve zıt anlamları | Tamamlandı | 2026-12-23 |
-| 3 | Am/Is/Are — Questions | Ülkeler, milliyetler, tanışma | Tamamlandı | 2026-12-23 |
-| 4 | A/An, Singular & Plural | Günlük eşyalar | Tamamlandı | 2026-12-23 |
-| 5 | This/That/These/Those | Ev ve sınıf eşyaları | Tamamlandı | 2026-12-23 |
-| 6 | Possessive Adjectives | Aile | Tamamlandı | 2026-12-23 |
-| 7 | Have/Has | Fiziksel özellikler | Tamamlandı | 2026-12-23 |
-| 8 | Simple Present — Affirmative | Günlük rutinler | Tamamlandı | 2026-12-23 |
-| 9 | Simple Present — He/She/It | Hobiler ve aktiviteler | Tamamlandı | 2026-12-23 |
-| 10 | Don't/Doesn't | Yiyecekler ve tercihler | Tamamlandı | 2026-12-23 |
-| 11 | Do/Does | Günlük alışkanlıklar | Tamamlandı | 2026-12-23 |
-| 12 | WH-Questions | Günlük iletişim | Tamamlandı | 2026-12-23 |
-| 13 | Adverbs of Frequency | Zaman ve sıklık | Tamamlandı | 2026-12-23 |
-| 14 | There Is/There Are | Ev, odalar ve mobilyalar | Tamamlandı | 2026-12-23 |
-| 15 | Prepositions of Place | Şehir ve konumlar | Tamamlandı | 2026-12-23 |
-| 16 | Can/Can't | Yetenekler | Tamamlandı | 2026-12-23 |
-| 17 | Some/Any, Countable/Uncountable Nouns | Alışveriş ve yemek | Tamamlandı | 2026-12-23 |
-| 18 | Present Continuous | Şu anda yapılan aktiviteler | Tamamlandı | 2026-12-23 |
-| 19 | Simple Present vs. Present Continuous | Günlük yaşam | Tamamlandı | 2026-12-23 |
-| 20 | General Revision & Speaking | Öğrenilen tüm kelimeler | Tamamlandı | 2026-12-23 |
+- **2026 öğrencisi:** eski 1, 2, 3 (bitti) → 3.5 kelime tekrarı → yeni 4 → …
+- **Yeni öğrenciler:** yeni 1 → yeni 2 → yeni 3 → yeni 4 → … (3.5 atlanır)
+- Bu yüzden yeni 4 ve sonrası yalnızca aşağıdaki "yeni 1–3" kelimelerine dayanabilir; doctor, driver, Germany gibi eski kelimeleri kullanamaz. Test bunu denetler.
+
+| Yeni ders | Gramer | Kelimeler |
+|---|---|---|
+| 1 | am/is/are | boy, friend, family, toy, robot, train, new, kind, happy, sad, excited, amazing |
+| 2 | not | plane, ice cream, van, day, beautiful, slow, good, easy, big, old |
+| 3 | sorular | who, where, chocolate, vanilla, strawberry, son, okay, say, eat, forget |
+
+## Yeni yön (kullanıcı kararı, 2026-12-26)
+
+Amaç: öğrenci 20. dersin sonunda KidsFreeQuranEducation kanalındaki "Assalamualaikum Iman" bölümlerini altyazısız izleyip olayı ve cümlelerin çoğunu anlasın. Ders konuları, kelimeleri ve metinleri bu bölümlerden seçilir.
+
+| Ders | Grammar | Vocabulary | Bölüm | Durum | Tarih |
+|---|---|---|---|---|---|
+| 1 | Subject Pronouns & Am/Is/Are | Arkadaşlar, oyuncaklar, duygular | 6 | Tamamlandı (onay bekliyor) | 2026-12-26 |
+| 2 | Am/Is/Are — Negative | Dondurma günü, sıfatlar | 4 | Yenilenecek |  |
+| 3 | Am/Is/Are — Questions, Who/Where | Dondurma çeşitleri, soru kelimeleri | 6, 4 | Yenilenecek |  |
+| 3.5 | Word Review: Lessons 1–3 | Oyuncaklar, dondurma, soru kelimeleri | 6, 4 | Tamamlandı (ara ders) | 2026-12-26 |
+| 4 | A/An, Singular & Plural | Oyuncaklar | 6 | Yenilenecek |  |
+| 5 | This/That/These/Those | Oyuncaklar, ödünç alma | 6 | Yenilenecek |  |
+| 6 | My/Your/His/Her, Have/Has | Sahip olunan şeyler, aile | 4 | Yenilenecek |  |
+| 7 | Let’s, Don’t | Temizlik | 2 | Yenilenecek |  |
+| 8 | Simple Present — I/You/We/They | Temizlik, her gün yapılanlar | 2 | Yenilenecek |  |
+| 9 | Simple Present — He/She/It, Always/Never | Bilmek, görmek | 5 | Yenilenecek |  |
+| 10 | Don’t/Doesn’t | Doğru ve yanlış davranışlar | 5 | Yenilenecek |  |
+| 11 | Do/Does | Uyku, günün zamanları | 3 | Yenilenecek |  |
+| 12 | WH-Questions | Uyku, nedenler | 3 | Yenilenecek |  |
+| 13 | Can/Can’t, Me/Us/Them | Yarış, hareketler | 7 | Yenilenecek |  |
+| 14 | Must/Should | Oruç, yemek vakitleri | 1 | Yenilenecek |  |
+| 15 | There Is/There Are, Some/Any, Prepositions of Place | Karanlık, evin yerleri | 10 | Yenilenecek |  |
+| 16 | Present Continuous | Abdest, vücut | 9 | Yenilenecek |  |
+| 17 | Past — Was/Were | Yemek | 8 | Yenilenecek |  |
+| 18 | Past — Did, Made, Said | Yemek, yapılan işler | 8 | Yenilenecek |  |
+| 19 | Will, If | Yağmur, nimetler | 13, 12 | Yenilenecek |  |
+| 20 | General Revision & Speaking | Öğrenilen tüm kelimeler | 11 | Yenilenecek |  |
+
+- **Yenilenecek:** sitede hâlâ eski yöndeki ders durur; adı ve klasörü `curriculum.mjs` içindeki `old` alanındadır.
+- **Kelimeler:** Vocabulary sütunu temadır, asıl kelimeler sahneden seçilir. 7–20. derslerin bölümlerinin dökümü henüz çıkarılmadı; dersi yazarken gramerin o bölümde gerçekten geçtiğini doğrula, geçmiyorsa bölümü değiştir.
+- **Geçmiş zaman iki derstir (17–18);** will ve if birlikte işlenir (19).
+- **Eski müfredattan taşınanlar:** always/never → 9, günün zamanları → 11, some/any → 15.
+- **Bilerek çıkarılanlar:** usually/often/how often, how much/how many ve sayılamayan isimler, gün adları, geniş zaman ile şimdiki zamanın ayrı karşılaştırma dersi. Sahnede geçerse kalıp olarak verilir.
+
+Video kimlikleri: 1 `6A_jQzY3oYw`, 2 `aYdehmUxbCs`, 3 `x0_8iM2SrAE`, 4 `HUrHSvBnZMg`, 5 `mAjbZCJOL8A`, 6 `PcmQkTKVRXE`, 7 `fYIbWRAiOho`, 8 `gWQR0uehzUI`, 9 `KsY34e_iyR0`, 10 `xxS4ihGG9js`, 11 `qrm8467AAcc`, 12 `7-J-BzIEhYo`, 13 `7v0K1wJ8ZTg`.
 
 ## Öğretilenler
 
-### Ders 1: Am, Is, Are
+Ders 1 ve 3.5 yeni yöndedir. 2, 3 ve 4–20 notları sitede duran eski dersleri anlatır; ders yenilenince notu da yenilenir.
 
-- **Gramer:** I am, you/we/they are, he/she/it is. Kısa hâller (I'm, you're, he's, she's, it's, we're, they're). Türkçedeki tek "o" ile he/she/it farkı. "They" ilk kez öğretildi.
-- **Kelimeler (13):** man, woman, friend, teacher, student, doctor, driver, chef, happy, sad, tired, hungry, angry
-- **Destek kelimeleri (ezber hedefi değil):** hello, today, and, too, yes, no, true, false
-- **Kalıp olarak verilen:** a + meslek (a teacher). Kural Ders 4'te açıklanacak.
-- **Kişiler:** Murat (öğretmen), Can (öğrenci), Ali (aşçı), Kerem (şoför), Hasan (doktor, yalnızca görsel), Elif (doktor, yalnızca isim etiketi), Zeynep (yalnızca isim)
-- **Bilerek ertelenen:** olumsuz (2), soru ve kısa cevap (3), a/an kuralı ve çoğul isim (4), my/your (6)
-- **Sonraki derste tekrar edilecek:** he/she ayrımı, "is" atlama hatası (She a teacher), hungry/angry farkı, 13 kelimenin tamamı
+### Ders 1: Am, Is, Are (yeni yön, 2026-12-26)
+
+- **Kaynak:** Assalamualaikum Iman, 6. bölüm (`PcmQkTKVRXE`). Sahneler: 0.15–1.00 (yeni robot), 2.31–3.33 (Popon robotu geri verir).
+- **Gramer:** I am, you/we/they are, he/she/it is. Kısa hâller. Türkçedeki tek "o" ile he/she/it farkı. "They" ilk kez öğretildi.
+- **Kelimeler (12):** boy, friend, family, toy, robot, train, new, kind, happy, sad, excited, amazing
+- **Destek kelimeleri (ezber hedefi değil):** hello, today, and, too, very, the, true, false
+- **Kalıp olarak verilen:** a + isim (a robot), friends (çoğul), Iman's new toy (iyelik 's)
+- **Kişiler:** Iman (erkek çocuk), Popon (şapkalı tablet), Bucing (kuş), Wudu (yeşil gövdeli, koyu vizörlü). Son üçünün zamiri bilinmiyor; adlarıyla ya da they ile anılır. She için Elif ve Zeynep (yalnızca isim etiketi).
+- **Bilerek ertelenen:** olumsuz, soru, a/an kuralı, çoğul, my/your, exciting/excited farkı
+- **Sonraki derste tekrar edilecek:** "is" atlama hatası (It new), he/she/it ayrımı, 12 kelimenin tamamı
+- **Geçiş:** Eski kelimeler (doctor, driver, tired …) `legacy` listesindedir; yenilenmemiş 2–20. dersler bunlara dayanır.
 
 ### Ders 2: Am Not, Is Not, Are Not
 
@@ -55,6 +82,14 @@
 - **Kişiler:** Kenji (Japon, öğrenci), Marco (İtalyan, aşçı), Anna (Alman, doktor, yalnızca isim etiketi). Metinde Can ve Ali, Kenji ile tanışıyor; Kenji onları İspanyol sanıyor.
 - **Bilerek ertelenen:** a/an kuralı, çoğul ve sıfat + isim (4), my/your (6), where ve öbür soru kelimeleri (12)
 - **Sonraki derste tekrar edilecek:** soru sırası (You are student? hatası), kısa cevapta kısaltma yapmama, from Turkey ile Turkish farkı, 13 kelimenin tamamı
+
+### Ders 3.5: Kelime tekrarı 1–3 (ara ders, 2026-12-26)
+
+- **Kaynak:** 6. bölüm 0.15–1.00 ve 2.31–3.33; 4. bölüm (`HUrHSvBnZMg`) 1.12–2.01 (dondurma arabası) ve 2.51–3.24 (Iman çikolata, Wudu vanilya, Bucing çilek).
+- **Gramer:** yeni yok; am/is/are, not, soru ve kısa cevap kullanılır. Yalnızca the kısaca tanıtılır (a robot / the robot), çünkü eski 1–3'te yoktu.
+- **Kelimeler (24):** boy, family, toy, robot, train, plane, kind, excited, amazing, ice cream, van, chocolate, vanilla, strawberry, day, beautiful, slow, who, where, son, okay, say, eat, forget
+- **Kalıp olarak verilen:** Say …!, Eat!, Don't forget! (emir kipi Ders 7'de)
+- **Sonraki derste tekrar edilecek:** who/where ayrımı, boy/son farkı, excited, strawberry; sahnelerdeki kelimeler
 
 ### Ders 4: A, An, Two Bags
 

@@ -4,7 +4,7 @@
 .top p { font-size: 1.25rem; max-width: 58ch; color: var(--ink-2); }
 .steps { list-style: none; margin: 0; padding: 0 0 60px; }
 .step { display: grid; grid-template-columns: 2.4rem 1fr auto; gap: 6px 18px; align-items: center; padding: 15px 0; border-top: 2px solid var(--wash); }
-.step .n { font-weight: 800; font-size: 1.35rem; font-stretch: 80%; align-self: start; padding-top: .34rem; }
+.step .n { white-space: nowrap; font-weight: 800; font-size: 1.35rem; font-stretch: 80%; align-self: start; padding-top: .34rem; }
 .step .sent { font-size: clamp(1.15rem, 2vw, 1.55rem); }
 .step h2 { font-size: 1.02rem; font-stretch: 100%; font-weight: 600; letter-spacing: 0; line-height: 1.4; margin-top: 7px; }
 .step h2 span + span { color: var(--ink-2); font-weight: 400; margin-left: .5em; }

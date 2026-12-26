@@ -9,6 +9,7 @@ import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { launch, sleep } from './chrome.mjs';
 import { ROOT, loadLessons } from './lessons.mjs';
+import { curriculum, nextLesson } from '../src/curriculum.mjs';
 import { pad2 } from '../src/templates/common.mjs';
 
 const arg = (k) => process.argv.find((a) => a.startsWith(`--${k}=`))?.split('=')[1];
@@ -36,23 +37,38 @@ const lessons = all.filter((l) => part === 'genel' || l.cur.n === only), general
 
 /* ---- 1. İçerik kuralları ---- */
 if (general) console.log('\nİçerik');
-const known = new Set();
+const known = new Set(), fresh = new Set(); // known: eski yol dahil her şey; fresh: yalnızca yenilenmiş derslerin kelimeleri
 const norm = (w) => w.toLocaleLowerCase('en').replace(/’/g, "'");
-for (const L of all) { Object.values(L.words).flat().forEach((w) => w.split(' ').forEach((x) => known.add(norm(x)))); L.allow = new Set(['grammar', 'vocabulary', 'reading', 'speaking', 'practice', ...(L.distractors || [])]); L.known = new Set(known); }
+const learn = (set, list) => list.forEach((w) => w.split(' ').forEach((x) => set.add(norm(x))));
+for (const c of curriculum) {
+  const L = all.find((l) => l.cur.n === c.n), own = L ? Object.values(L.words).flat() : [], renewed = !c.old && !c.review;
+  learn(known, own);
+  // Yenilenen ders yalnızca yenilenmiş derslere (ve 2-3'ün kelime planına) dayanabilir; doctor, Germany gibi eski kelimeler hata verir.
+  learn(fresh, renewed ? own : c.words || []);
+  if (!L) continue;
+  L.allow = new Set(['grammar', 'vocabulary', 'reading', 'speaking', 'practice', ...(L.distractors || [])]); L.known = new Set(renewed ? fresh : known);
+  // Geçiş: yeniden yazılan dersin eski kelimeleri, henüz yenilenmemiş derslerde bilinen sayılır; dersin kendisinde sayılmaz.
+  learn(known, L.legacy || []);
+}
 const progress = existsSync(join(ROOT, 'PROGRESS.md')) ? readFileSync(join(ROOT, 'PROGRESS.md'), 'utf8') : '';
+if (general) for (const [name, md] of [['CLAUDE.md', readFileSync(join(ROOT, 'CLAUDE.md'), 'utf8')], ['PROGRESS.md', progress]]) {
+  const missing = curriculum.filter((c) => !(c.review && name === 'CLAUDE.md') && !md.includes(`| ${c.n} | ${c.grammar} | ${c.vocab} | ${c.ep.join(', ')} |`)).map((c) => c.n);
+  ok(!missing.length, `${name} tablosu müfredatla aynı`, missing);
+}
+if (general) ok(new RegExp(`Sıradaki iş:\\*\\* Ders ${nextLesson.n}\\b`).test(progress), `PROGRESS.md sıradaki dersi doğru gösteriyor (${nextLesson.n})`);
 if (general) for (const L of lessons) {
   const nn = L.cur.n;
   for (let s = 0; s < 5; s++) { const t = L.slides.filter((x) => x.sec === s).reduce((a, x) => a + x.min, 0); ok(t === 10, `Ders ${nn}: ${s + 1}. bölüm 10 dakika`, `${t} dk`); }
   ok(L.slides.every((s) => s.note), `Ders ${nn}: her slaytta öğretmen notu var`);
-  ok(L.slides.filter((s) => s.sec === 2 && s.body.includes('data-w="choice"')).every((s) => s.body.includes('class="text"')), `Ders ${nn}: okuma sorularında metin ekranda`);
+  ok(L.slides.filter((s) => L.cur.review ? s.body.includes('class="q tf"') : s.sec === 2 && s.body.includes('data-w="choice"')).every((s) => s.body.includes('class="text"')), `Ders ${nn}: okuma sorularında metin ekranda`);
   const filler = L.slides.filter((s) => /hatırla|ezber|sessiz sinema|canlandır|yüz ifadesi|ne öğrendin/i.test(s.title + s.lead + s.body)).map((s) => s.title); ok(!filler.length, `Ders ${nn}: hafıza ölçen ya da dolgu etkinlik yok`, filler);
-  const nv = L.words.vocabulary.length, ns = L.words.support.length; ok(nv >= 10 && nv <= 14 && ns <= 8, `Ders ${nn}: 10-14 hedef, en çok 8 destek kelimesi`, `${nv} / ${ns}`);
+  const nv = L.words.vocabulary.length, ns = L.words.support.length; const max = L.cur.review ? 24 : 14; ok(nv >= 10 && nv <= max && ns <= 8, `Ders ${nn}: 10-${max} hedef, en çok 8 destek kelimesi`, `${nv} / ${ns}`);
   const { mc, open } = L.hw;
   ok(mc.length >= 8 && open.length >= 3, `Ders ${nn}: ödevde test ve yazma soruları yeterli`);
   ok(mc.every((q) => q.ok >= 0 && q.ok < q.opts.length && q.why && new Set(q.opts).size === q.opts.length), `Ders ${nn}: test sorularının tek cevabı ve açıklaması var`);
   const c = [0, 1, 2].map((i) => mc.filter((q) => q.ok === i).length); ok(Math.min(...c) >= 2, `Ders ${nn}: doğru şıklar dengeli dağılmış`, c);
   ok(open.every((o) => o.answers.length === o.items.length && o.points), `Ders ${nn}: yazma sorularının cevabı ve puanı var`);
-  ok(new RegExp(`\\|\\s*${nn}\\s*\\|[^\\n]*Tamamlandı`).test(progress), `Ders ${nn}: PROGRESS.md içinde tamamlandı`);
+  const status = L.cur.old ? 'Yenilenecek' : 'Tamamlandı'; ok(new RegExp(`\\|\\s*${nn}\\s*\\|[^\\n]*${status}`).test(progress), `Ders ${nn}: PROGRESS.md durumu doğru (${status})`);
 }
 
 /* ---- 2. Gizli veri taraması ---- */
@@ -70,7 +86,7 @@ try {
   if (general) {
   console.log('\nAna sayfa  ' + base);
   await p.goto(base + 'index.html');
-  ok(await p.js('document.querySelectorAll(".step").length') === 20, '20 ders listeleniyor');
+  ok(await p.js('document.querySelectorAll(".step").length') === curriculum.length && curriculum.filter((c) => !c.review).length === 20, '20 ders ve ara dersler listeleniyor');
   ok(await p.js('document.querySelectorAll(".step.ready").length') === lessons.length, 'Hazır dersler açık');
   const links = await p.js('[...document.querySelectorAll("a")].map(a=>a.href.split("#")[0])');
   await p.goto(base + 'ogretmen/index.html'); links.push(...await p.js('[...document.querySelectorAll("a")].map(a=>a.href.split("#")[0])'));

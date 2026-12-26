@@ -33,4 +33,10 @@ export const match = (pairs, wordOrder) => `<div class="match" data-w="match"><d
 /** Tıklayınca açılan herhangi bir cevap. */
 export const reveal = (shown, hidden, { lang = 'en', cls = '' } = {}) => `<button type="button" class="rev ${cls}" data-w="reveal" aria-expanded="false"><span class="rev-q">${shown}</span><span class="hid rev-a" lang="${lang}">${hidden}</span></button>`;
 
+const mmss = (t) => `${Math.floor(t / 60)}.${String(t % 60).padStart(2, '0')}`;
+/** Çizgi film sahnesine bağlantı: video kopyalanmaz, YouTube'da doğru saniyeden açılır (internet gerekir). from/to saniyedir. */
+export const sceneLink = ({ id, from, to, text = 'Sahneyi YouTube’da aç', cls = '' }) => `<a${cls ? ` class="${cls}"` : ''} href="https://www.youtube.com/watch?v=${id}&amp;t=${from}s" target="_blank" rel="noopener">${text}: <span style="white-space:nowrap">${mmss(from)} – ${mmss(to)}</span></a>`;
+/** İzleme kutusu: bağlantı ve adımlar. */
+export const watch = ({ id, from, to, steps = [] }) => `<div class="watch">${sceneLink({ id, from, to, cls: 'act' })}${steps.length ? `<ol>${steps.map((x) => `<li>${x}</li>`).join('')}</ol>` : ''}</div>`;
+
 export const slide = ({ sec, title, lead = '', body, note = '', min = 1, cls = '', titleLang = 'tr' }) => ({ sec, title, lead, body, note, min, cls, titleLang });

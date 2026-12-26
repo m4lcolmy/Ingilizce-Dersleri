@@ -227,6 +227,15 @@ html:not(.flow) .with-text .q-s, html:not(.flow) .with-text .opts button, html:n
 .write .rev .rev-q { display: none; }
 .write .rev-a { padding: .1em .6em; min-width: 12.5em; display: inline-block; }
 
+/* çizgi film sahnesi */
+.watch { display: grid; gap: .7em; align-content: start; }
+.watch .act { font-size: 1em; }
+.watch ol { display: grid; gap: .3em; padding-left: 1.2em; }
+.scene { display: grid; grid-template-columns: 1fr 1.5fr; gap: 1.4em; align-items: start; }
+.scene .pics { grid-template-columns: repeat(var(--n, 3), 1fr); }
+.scene .pics[style*="--n:2"] .art { height: 4.4em; }
+.scene .short { font-size: .87em; margin-top: .7em; }
+
 /* kapak */
 .cover .body { grid-template-columns: 1fr 13em; gap: 2em; align-items: center; align-content: center; }
 .cover .art { height: 15em; }
@@ -288,7 +297,7 @@ html.flow .stage { position: static; width: auto; height: auto; transform: none 
 html.flow .slide, html.flow .slide[hidden] { position: static; display: grid !important; font-size: 17px; padding: 2em 1.1em; border-bottom: 6px solid var(--wash); grid-template-rows: auto; }
 html.flow .slide h1 { font-size: 3em; }
 html.flow .slide h2 { font-size: 1.75em; }
-html.flow :is(.qs, .two, .trio, .short, .read, .with-text, .split, .cover .body, .contrast, .builder .groups) { grid-template-columns: minmax(0, 1fr); }
+html.flow :is(.qs, .scene, .two, .trio, .short, .read, .with-text, .split, .cover .body, .contrast, .builder .groups) { grid-template-columns: minmax(0, 1fr); }
 html.flow .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 html.flow .match-pics { grid-template-columns: repeat(3, 1fr); }
 html.flow .pics { grid-template-columns: 1fr 1fr; }

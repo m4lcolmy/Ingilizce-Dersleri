@@ -1,6 +1,6 @@
 // Aile ve dış görünüş çizimleri (Ders 6, 7, 20). Kadın kişiler burada da yalnızca isim etiketidir.
 import { C, manG, svg, cat, figureG } from '../art.mjs';
-import { cast as base } from '../../../lessons/01-am-is-are/lesson.mjs';
+import { cast as base } from './kisiler.mjs';
 
 const K = C.ink, FONT = 'font-family="Ubuntu Sans Dersler, sans-serif" font-weight="800"';
 

@@ -25,5 +25,7 @@ ${script ? `<script>\n${script}\n</script>` : ''}
 </body>
 </html>
 `;
+/** Görünen ad: “Ders 4” ya da ara dersin kendi adı. */
+export const lessonName = (cur) => cur.name || `Ders ${cur.n}`;
 export const pad2 = (n) => String(n).padStart(2, '0');
 export const LETTERS = ['A', 'B', 'C', 'D'];

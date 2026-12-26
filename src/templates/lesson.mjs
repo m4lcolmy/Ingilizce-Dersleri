@@ -1,4 +1,4 @@
-import { page, css, js, pad2, LETTERS } from './common.mjs';
+import { page, css, js, pad2, lessonName, LETTERS } from './common.mjs';
 import { sections } from '../curriculum.mjs';
 
 const I = {
@@ -39,7 +39,7 @@ const slideHtml = (s, i) => `<section class="slide ${s.cls}" data-sec="${s.sec}"
 
 const homework = (L, pdf) => {
   const { cur, hw } = L;
-  return `<main class="hw"><h1>Ödev ${cur.n}: <span lang="en">${L.meta.title}</span></h1><p class="sub">${hw.intro} Cevapların bu cihazda kendiliğinden saklanır.</p>
+  return `<main class="hw"><h1>${cur.name ? 'Ödev' : `Ödev ${cur.n}`}: <span lang="en">${L.meta.title}</span></h1><p class="sub">${hw.intro} Cevapların bu cihazda kendiliğinden saklanır.</p>
 <div class="tools no-print"><a class="act" download="ders-${pad2(cur.n)}-odev.pdf" href="data:application/pdf;base64,${pdf}">Ödevi PDF olarak indir</a></div>
 <div class="who"><label>Ad<input type="text" data-t="ad" autocomplete="off"></label><label>Tarih<input type="text" data-t="tarih" autocomplete="off"></label></div>
 <h2>Bölüm 1: Test</h2><p class="sub">Doğru seçeneği işaretle. Sonra “Kontrol et” düğmesine bas.</p>
@@ -53,9 +53,9 @@ ${hw.open.map((o, i) => `<div class="item open"><p class="stem">${i + 1}. ${o.q}
 };
 
 export const lessonPage = (L, pdf) => page({
-  title: `Ders ${L.cur.n}: ${L.meta.title}`, desc: `A0-A1 İngilizce, Ders ${L.cur.n}: ${L.cur.grammar}. ${L.cur.vocab}.`,
+  title: `${lessonName(L.cur)}: ${L.meta.title}`, desc: `A0-A1 İngilizce, ${lessonName(L.cur)}: ${L.cur.grammar}. ${L.cur.vocab}.`,
   style: css('base.css', 'lesson.css'), bodyAttr: `data-lesson="${pad2(L.cur.n)}"`, script: js('ink.js', 'pointer.js', 'lesson.js'),
-  body: `<div class="strip" role="group" aria-label="Ders bölümleri">${sections.map((s) => `<button type="button"><span><span lang="en">${s.name}</span> <small>10 dk</small></span></button>`).join('')}</div>
+  body: `<div class="strip" role="group" aria-label="Ders bölümleri">${(L.sections || sections).map((s) => `<button type="button"><span><span lang="${s.lang || 'en'}">${s.name}</span> <small>10 dk</small></span></button>`).join('')}</div>
 <main class="stage deck-only">${L.slides.map(slideHtml).join('\n')}</main>
 ${homework(L, pdf)}
 <div class="board"><p>Boş tahta. Kapatmak için B.</p></div>

@@ -4,7 +4,7 @@ import { join, dirname } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { launch } from './chrome.mjs';
 import { ROOT, loadLessons } from './lessons.mjs';
-import { pad2 } from '../src/templates/common.mjs';
+import { pad2, lessonName } from '../src/templates/common.mjs';
 import { lessonPage } from '../src/templates/lesson.mjs';
 import { homeworkPrint, answerKey } from '../src/templates/print.mjs';
 import { homePage, teacherPage } from '../src/templates/home.mjs';
@@ -23,12 +23,12 @@ try {
   };
   for (const L of lessons) {
     const nn = pad2(L.cur.n), dir = `dersler/${L.cur.slug}`;
-    const pdf = await toPdf(homeworkPrint(L), `İngilizce Dersleri, Ders ${L.cur.n} ödevi`);
+    const pdf = await toPdf(homeworkPrint(L), `İngilizce Dersleri, ${lessonName(L.cur)} ödevi`);
     const key = answerKey(L);
     out(`${dir}/ders-${nn}-odev.pdf`, pdf);
     out(`${dir}/index.html`, lessonPage(L, pdf.toString('base64')));
     out(`ogretmen/ders-${nn}-cevap-anahtari.html`, key);
-    out(`ogretmen/ders-${nn}-cevap-anahtari.pdf`, await toPdf(key, `Ders ${L.cur.n} cevap anahtarı (öğretmen)`));
+    out(`ogretmen/ders-${nn}-cevap-anahtari.pdf`, await toPdf(key, `${lessonName(L.cur)} cevap anahtarı (öğretmen)`));
   }
   const ready = new Set(lessons.map((l) => l.cur.n));
   out('index.html', homePage(ready)); out('ogretmen/index.html', teacherPage(ready)); out('.nojekyll', '');
